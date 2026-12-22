@@ -22,6 +22,7 @@ var release []byte
 
 const zipSHA = "6fe468cde5f7fbe552edf93fdc7f360854b806df27ddb4df58964282d329ead0"
 const originalPluginSHA = "fca78779360ea39888144c0dc15765fa3ea50242b06afac4357c69f6b723ce34"
+const v030PluginSHA = "62fc0ba34f4a8ffdda401ca7d9369e5ac92000305af265ddaf2334256160eea2"
 const dataDir = "plugins/gta6-custom-radio"
 const plugin = dataDir + ".asi"
 const ini = dataDir + "/radio.ini"
@@ -184,7 +185,7 @@ func payload() (map[string][]byte, error) {
 		return nil, fmt.Errorf("电台组件不完整")
 	}
 	if hash(nativeRadio) != pluginSHA || pluginSHA == originalPluginSHA {
-		return nil, fmt.Errorf("中文播放插件校验失败")
+		return nil, fmt.Errorf("双语播放插件校验失败")
 	}
 	m[plugin] = nativeRadio
 	art, err := stationPreset("sunset")
@@ -192,7 +193,7 @@ func payload() (map[string][]byte, error) {
 		return nil, err
 	}
 	m[stationArtFile] = art
-	m[dataDir+"/TIDE-FM.txt"] = []byte("Tide FM 0.3.0 (2026-12-22) | Modified build of GTA6 Custom Radio v2.0.1 by kunaiss and contributors. GPL-3.0-or-later.\r\nChanges: Chinese menu and help, F7 panel, artwork and now-playing card. See Source in the Tide FM archive.\r\n")
+	m[dataDir+"/TIDE-FM.txt"] = []byte("Tide FM 0.3.1 (2026-12-22) | Modified build of GTA6 Custom Radio v2.0.1 by kunaiss and contributors. GPL-3.0-or-later.\r\nChanges: English and Simplified Chinese menus and help, F7 panel, artwork and now-playing card. See Source in the Tide FM archive.\r\n")
 	return m, nil
 }
 func writeNew(root *os.Root, p string, b []byte) error {
@@ -229,21 +230,25 @@ type Status struct {
 	Diag                           Diagnostic
 }
 
+func pluginVersion(installed, current string) (string, bool) {
+	switch installed {
+	case current:
+		return "2.0.1 · Tide FM 0.3.1", false
+	case v030PluginSHA:
+		return "2.0.1 · Tide FM 0.3.0", true
+	case originalPluginSHA:
+		return "原版 Custom Radio 2.0.1", true
+	default:
+		return "其他版本", true
+	}
+}
+
 func readStatus(root *os.Root) Status {
 	st := Status{Dir: root.Name(), Active: running(), Settings: map[string]string{}}
 	st.Vise = exists(root, "vise_core.dll") && exists(root, "xinput1_4.dll")
 	st.Installed = exists(root, plugin)
 	if st.Installed {
-		checksum := digest(root, plugin)
-		st.Other = checksum != pluginSHA
-		if st.Other {
-			st.Version = "其他版本"
-			if checksum == originalPluginSHA {
-				st.Version = "原版 Custom Radio 2.0.1"
-			}
-		} else {
-			st.Version = "2.0.1 · Tide FM 0.3.0"
-		}
+		st.Version, st.Other = pluginVersion(digest(root, plugin), pluginSHA)
 	}
 	if _, err := root.Lstat("script-host"); err == nil {
 		st.Error = "检测到集成式 script-host。此版只支持独立 VISE，请选择另一套启动器。"

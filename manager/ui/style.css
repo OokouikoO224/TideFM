@@ -62,6 +62,9 @@ h2{font-size:31px;letter-spacing:-.8px}
 .empty small{margin:10px auto;max-width:385px;font-size:14px}
 .row{gap:15px;padding:13px 10px;border-bottom:1px solid var(--edge)}
 .row.active{background:#1e323a}
+/* Draw both transport icons consistently across browser and OS languages. */
+.preview::before{content:"";width:11px;height:12px;background:currentColor;display:block;margin:auto;clip-path:polygon(15% 0,100% 50%,15% 100%)}
+.preview.playing::before{width:10px;clip-path:polygon(0 0,33% 0,33% 100%,67% 100%,67% 0,100% 0,100% 100%,0 100%)}
 .preview{padding:0;width:36px;height:36px;border-radius:50%;color:var(--mint);background:#20343c;flex-shrink:0;font-size:13px}
 .select{min-width:0;text-align:left;flex:1;padding:0;font-size:15px}
 .select strong,.select small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -129,3 +132,63 @@ footer{margin:32px 0 0;border-top:1px solid var(--edge);padding:20px 0 28px;font
 @media(max-width:700px){#stationNameShown{max-width:190px}.artOptions{gap:7px}#artTitle{font-size:21px}}
 
 #Card{padding:7px 10px;background:#0c181f;color:var(--text);border:1px solid var(--edge);border-radius:9px;font:inherit} #prefs{max-height:92vh;overflow:auto;scrollbar-width:thin}
+
+/* Use explicit language names in both locales. Keep controls accessible
+   inside native dialogs and let long English controls wrap on narrow screens. */
+body.booting{visibility:hidden}
+.languages{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #314650;border-radius:10px;background:#0a161d;flex-shrink:0}
+.languages button{background:transparent;padding:5px 10px;border:none;border-radius:7px;color:var(--sub);font-size:13px;line-height:20px;white-space:nowrap}
+.languages button:hover{color:var(--text);background:#233741}
+.languages [aria-pressed="true"],.languages [aria-pressed="true"]:hover{color:var(--mint);background:#163735;font-weight:600}
+dialog .languages{display:flex;width:fit-content;margin:0 0 15px auto}
+dialog .languages button{font-size:12px;padding:3px 9px}
+#prefs h2{font-size:26px}
+#prefs input[type=checkbox]{flex-shrink:0}
+#prefs label input,#prefs #Card,.intro,.columns>*,aside>*{min-width:0}
+#prefs #Card{max-width:60%}
+#prefs #Name{max-width:62%}
+#prefs label input[type=range]{max-width:42%}
+#prefs .artEntry button{max-width:64%}
+#total{display:inline-block;white-space:nowrap}
+#signals>div{gap:10px}
+#signals span{text-align:right}
+#drop svg{flex-shrink:0}
+.title,.toolbar,.intro .line{flex-wrap:wrap}
+.nav{min-height:80px;height:auto;padding:12px 0;flex-wrap:wrap}
+html:lang(en) .intro h1{font-size:clamp(36px,4.1vw,55px);letter-spacing:-1.6px}
+html:lang(en) #diagnostics h3{font-size:16px}
+@media(max-width:940px){#host{display:none}}
+@media(max-width:700px){
+ .nav{min-height:67px;gap:8px}
+ .nav strong{font-size:22px}
+ .nav .version{display:none}
+ .nav button{padding:7px;font-size:12px}
+ .nav .languages button{padding:3px 7px}
+ #search{max-width:44%;min-width:0}
+ .tabs{gap:9px}
+ .toolbar{gap:8px 15px}
+ .toolbar .link{font-size:12px}
+ .row .quiet{padding-inline:3px}
+ .title>.line:not(.brandLine){flex-wrap:wrap}
+ html:lang(en) #welcome h1{font-size:36px}
+}
+@media(max-width:520px){
+ .nav{justify-content:flex-end}
+ .nav img{width:30px;height:30px}
+ .nav strong{font-size:19px}
+ .nav .flex{display:none}
+ .nav .languages{margin-left:auto}
+ .nav:has(#settings:not([hidden])){display:grid;grid-template-columns:auto auto 1fr auto}
+ .nav:has(#settings:not([hidden])) .languages{grid-row:1;grid-column:3/-1}
+ .nav #settings{grid-column:1/4;justify-self:end}
+ .tabs{flex-wrap:wrap;gap:2px 14px}
+ #search{order:-1;max-width:none;width:100%}
+ .tab{padding-block:10px}
+ .artEntry,.end{flex-wrap:wrap}
+ #prefs .artEntry button{max-width:100%}
+ dialog{padding:17px}
+ .artOptions button{font-size:12px}
+ .end .primary{padding-inline:14px}
+ #stationNameShown{max-width:145px}
+ .title h2{font-size:24px}
+}

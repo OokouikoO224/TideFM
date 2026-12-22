@@ -7,7 +7,7 @@
   <h1>Tide FM · 潮汐电台</h1>
   <p>把自己的歌单带进 GTA VI 故事模式。从电台轮盘选中你的台名，上车就能听。</p>
   <p>
-    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip">下载 v0.3.0 · Windows x64</a></strong>
+    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip">下载 v0.3.1 · Windows x64</a></strong>
     &nbsp; · &nbsp; <a href="https://github.com/OokouikoO224/TideFM/releases">全部版本</a>
     &nbsp; · &nbsp; <a href="docs/GUIDE.md">使用与排错</a>
     &nbsp; · &nbsp; <a href="CHANGELOG.md">更新日志</a>
@@ -16,11 +16,18 @@
 
 ![中文曲库管理器展示轮播列表、专辑封面、试听进度和同步歌词](docs/images/studio.png)
 
-*图为 v0.3.0 本地管理器，使用演示曲目。游戏内的播放卡片和暂停菜单是另外两个界面。*
+*图为 v0.3.1 本地管理器，使用演示曲目。游戏内的播放卡片和暂停菜单是另外两个界面。*
 
-Tide FM 是一款非官方单机自电台模组。用中文管理器整理本地歌曲、挑选台标，再由游戏插件负责车内播放。导入完成后可以关闭管理器。
+Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲、挑选台标，再由游戏插件负责车内播放。导入完成后可以关闭管理器。
 
-> **安装前**　请准备 Windows x64、[Vodka](https://github.com/skuza-oss/vodka) 和独立版 [VISE](https://github.com/letilav0/VISE)。目标环境为 GTA VI 1.0.2.1、VISE 0.9.5，暂不支持集成式 script-host。v0.3.0 已完成编译、管理器试听和模拟升级测试，车内声音、中文字体及按键焦点仍待实机确认。[查看测试范围](TESTING.md)
+> **安装前**　请准备 Windows x64、[Vodka](https://github.com/skuza-oss/vodka) 和独立版 [VISE](https://github.com/letilav0/VISE)。目标环境为 GTA VI 1.0.2.1、VISE 0.9.5，暂不支持集成式 script-host。v0.3.1 已完成编译、管理器试听和模拟升级测试，车内声音、中文字体及按键焦点仍待实机确认。[查看测试范围](TESTING.md)
+
+## 切换界面语言
+
+- **管理器**　打开页面，在顶部选择「简体中文」或「English」。首次启动跟随浏览器语言。切换时保留当前曲目和试听进度。
+- **游戏内**　从暂停菜单进入「潮汐电台设置」，或在出现提示时按 <kbd>F7</kbd>。在「播放」页选中第一项「Language / 语言」即可切换。独立 F7 面板还提供单独的语言按钮。
+
+两处偏好分别保存。游戏菜单初次使用时跟随 Windows 显示语言。如果原生菜单仍显示旧标题，可重新打开菜单或重启游戏。
 
 ## 第一次上车
 
@@ -28,7 +35,7 @@ Tide FM 是一款非官方单机自电台模组。用中文管理器整理本地
 2. **先听一首。** 点「添加试音曲」，或将未加密的 MP3、FLAC、PCM WAV、OGG Vorbis 拖入曲库。单曲最大 512 MB。进游戏前先停掉网页试听。
 3. **切到自电台。** 进入故事模式，上车打开电台轮盘，选 **Custom** 或自己取的台名。如果有多个音源，保持轮盘打开，按 <kbd>Page Down</kbd> 切到 **Local Music**。
 
-**已经装了 v0.2？** 用新版管理器选择原来的启动器，点「备份并替换插件」。升级保留音乐和原设置。想在每首歌开始时看到封面，在「电台设置」选择「每首歌都显示」，勾选「显示封面」，点「保存设置」。[升级与回退指南](docs/GUIDE.md#upgrade)
+**已经装了 v0.2.0 或 v0.3.0？** 用新版管理器选择原来的启动器，点「备份并替换插件」。升级保留音乐和原设置。想在每首歌开始时看到封面，在「电台设置」选择「每首歌都显示」，勾选「显示封面」，点「保存设置」。[升级与回退指南](docs/GUIDE.md#upgrade)
 
 ## 给电台换个样子
 
@@ -60,6 +67,7 @@ Tide FM 是一款非官方单机自电台模组。用中文管理器整理本地
 
 | 版本 | 适用场景 | Windows x64 安装包 |
 | --- | --- | --- |
+| [v0.3.1](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) | 管理器、F7 和原生设置菜单支持中英文切换，各自记住语言 | [下载 ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip) |
 | [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | 中文游戏菜单、播放卡片、台名与台标自定义 | [下载 ZIP · 17.01 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) |
 | [v0.2.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) | 中文曲库管理器搭配英文游戏插件，供旧版回退与对照 | [下载 ZIP · 14.79 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.2.0/TideFM-0.2.0-Windows-x64.zip) |
 
@@ -67,7 +75,7 @@ Tide FM 是一款非官方单机自电台模组。用中文管理器整理本地
 
 ## 开发与许可
 
-- [从源码构建](docs/BUILD.md) · [测试记录](TESTING.md) · [对比两个版本](https://github.com/OokouikoO224/TideFM/compare/v0.2.0...v0.3.0)
+- [从源码构建](docs/BUILD.md) · [测试记录](TESTING.md) · [对比 v0.3.0 与 v0.3.1](https://github.com/OokouikoO224/TideFM/compare/v0.3.0...v0.3.1)
 - **数据和联网**　导入会将音乐复制到启动器所在盘。游戏内歌词默认关闭。开启后若没有匹配的本地歌词，播放组件可能向 LRCLIB 查询歌名、歌手和时长。诊断摘要由用户自行复制。
-- **项目来源**　基于 [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66)，感谢 kunaiss、Switchbladd 和上游贡献者。Tide FM 的改动包括中文管理器、菜单本地化、播放卡片与电台封面。
+- **项目来源**　基于 [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66)，感谢 kunaiss、Switchbladd 和上游贡献者。Tide FM 的改动包括双语管理器、菜单本地化、播放卡片与电台封面。
 - **许可**　Tide FM 和上游电台代码使用 [GPL-3.0-or-later](LICENSE.txt)。[Go](LICENSE-Go.txt)、Rust、Barlow、MinHook 等组件保留各自许可。安装包不提供游戏、启动器、VISE 或商业曲库。

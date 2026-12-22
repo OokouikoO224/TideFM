@@ -1,4 +1,4 @@
-"""Build the localized Windows x64 plugin and embed only a verified Tide FM build."""
+"""Build the bilingual Windows x64 plugin and embed only a verified Tide FM build."""
 from __future__ import annotations
 from pathlib import Path
 import argparse, os, hashlib, shutil, subprocess as sp, sys, tempfile, zipfile, struct
@@ -8,7 +8,7 @@ BUILD=BASE/'build'
 MAN=BASE/'manager'
 DIST=BASE/'dist'
 APP=BUILD/'custom-radio'
-VERSION='0.3.0'
+VERSION='0.3.1'
 def run(*cmd, cwd=BASE, **kw):
     sp.run([str(x) for x in cmd],cwd=cwd,check=True,**kw)
 
@@ -52,7 +52,7 @@ def embed(file):
     pe=struct.unpack_from('<I',data,60)[0]
     if data[pe:pe+6]!=b'PE\0\0d\x86' or not (struct.unpack_from('<H',data,pe+22)[0] & 0x2000):
         raise ValueError('Expected x86-64 DLL')
-    for word in ('vise_plugin_init','vise_plugin_shutdown','潮汐电台设置','正在播放'):
+    for word in ('vise_plugin_init','vise_plugin_shutdown','潮汐电台设置','Language / 语言','Tide FM Settings'):
         if word.encode('utf-8') not in data: raise ValueError('No Tide FM marker: '+word)
     fingerprint=hashlib.sha256(data).hexdigest()
     print('Tide FM ASI SHA-256',fingerprint, flush=True)
@@ -76,8 +76,11 @@ def assemble():
     run('go','test','-buildvcs=false','-count=1','-run','^TestExportManual$',cwd=MAN,env={**os.environ,'TIDE_EXPORT':str(DIST/'Manual')})
     if (MAN/'tidefm.asi').read_bytes()!=(DIST/'Manual/plugins/gta6-custom-radio.asi').read_bytes():
         raise RuntimeError('Mismatch between manual and embedded native plugin')
-    for f in ('README.md','LICENSE.txt','LICENSE-Go.txt'):
+    for f in ('README.md','README.en.md','TESTING.md','CHANGELOG.md','LICENSE.txt','LICENSE-Go.txt'):
         shutil.copyfile(BASE/f,DIST/f)
+    shutil.copytree(BASE/'docs',DIST/'docs')
+    (DIST/'manager/ui').mkdir(parents=True)
+    shutil.copyfile(MAN/'ui/mark.svg',DIST/'manager/ui/mark.svg')
     shutil.copyfile(MAN/'soundcheck.mp3',DIST/'海岸试音.mp3')
     print('Tide FM for Windows x64:',DIST)
 

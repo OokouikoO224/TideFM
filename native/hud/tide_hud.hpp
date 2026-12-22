@@ -1,11 +1,13 @@
-// Tide FM 0.3.0 • GPL-3.0-or-later
+// Tide FM 0.3.1 • GPL-3.0-or-later
 // Presentation only. Never translate actual key names, station IDs or user strings.
 #pragma once
 #include <string>
 #include <string_view>
+#include "tidefm_language.hpp"
 
 namespace fm::hud {
 inline std::string tide_action(const std::string& original) {
+    if(!fm::tidefm::chinese())return original;
     using SV=std::string_view;
     struct Entry { SV key, zh; };
     static constexpr Entry translations[] = {

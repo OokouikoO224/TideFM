@@ -4,15 +4,15 @@
 
 只想使用电台时，直接下载 [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/latest)。下面的步骤供修改源码和复现构建使用。
 
-## v0.3.0
+## v0.3.1
 
 在 Windows x64 上准备 Python 3.10+、Go 1.27.5、CMake 3.24+、Visual Studio 的 C++ 桌面组件与 Windows SDK，以及支持 Rust 2024 edition 的工具链和 `x86_64-pc-windows-msvc` 目标。首次构建需能访问 GitHub 和 crates.io。
 
 在 Visual Studio 开发者 PowerShell 中进入仓库根目录。以下示例从独立的版本目录构建，保留当前分支和工作区。
 
 ```powershell
-git worktree add --detach ../TideFM-0.3.0 v0.3.0
-Set-Location ../TideFM-0.3.0
+git worktree add --detach ../TideFM-0.3.1 v0.3.1
+Set-Location ../TideFM-0.3.1
 python build.py
 ```
 
@@ -21,8 +21,8 @@ python build.py
 | 需要修改的部分 | 入口 |
 | --- | --- |
 | 曲库、设置和安装逻辑 | [manager](../manager) |
-| 中文管理器界面 | [manager/ui](../manager/ui) |
-| 中文文字和游戏菜单 | [native/menu](../native/menu) |
+| 双语管理器界面 | [manager/ui](../manager/ui) |
+| 游戏菜单与语言切换 | [native/menu](../native/menu) |
 | 游戏内播放卡片 | [native/hud](../native/hud) |
 | 音频样本与解码检查 | [codec-test](../codec-test) |
 

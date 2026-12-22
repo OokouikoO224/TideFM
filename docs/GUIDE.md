@@ -7,7 +7,7 @@
 所有路径都以你选中的 `vodka.exe` 所在文件夹为起点。如果装了两套启动器，先核对桌面快捷方式的目标，再在管理器里选择同一套。导入的音乐会复制到这块盘上。
 
 - 目标环境为 Windows x64、GTA VI 1.0.2.1 和独立 VISE 0.9.5。管理器会检查 `vise_core.dll` 和 `xinput1_4.dll`。发现集成式 `script-host` 时会停止安装，请保留原目录，改选独立 VISE 环境。
-- 首次安装请从 [v0.3.0 发布页](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) 的 **Assets** 下载 Windows x64 压缩包。退出游戏和 Vodka，完整解压，运行 `TideFM.exe`，选中启动器，点「安装电台」。
+- 首次安装请从 [v0.3.1 发布页](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) 的 **Assets** 下载 Windows x64 压缩包。退出游戏和 Vodka，完整解压，运行 `TideFM.exe`，选中启动器，点「安装电台」。
 - 需要手动安装时，仅在全新环境把解压包中 `Manual` 下的 `plugins` 合并到启动器目录。保留插件及其同名资源目录。将歌曲放进 `plugins/gta6-custom-radio/music/`。已有配置时建议走管理器升级。
 
 <a name="upgrade"></a>
@@ -16,8 +16,9 @@
 
 | 目标 | 操作 |
 | --- | --- |
-| 从 v0.2.0 升至 v0.3.0 | 退出游戏和 Vodka。运行新版管理器，选原来的启动器，点「备份并替换插件」。保留曲库、台名和快捷键。 |
-| 切回英文游戏插件 | 退出游戏和 Vodka。使用 [v0.2.0 管理器](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) 选择同一目录，点「备份并替换插件」。回退插件不会自动还原后来改动的设置。 |
+| 从 v0.2.0 或 v0.3.0 升至 v0.3.1 | 退出游戏和 Vodka。运行新版管理器，选原来的启动器，点「备份并替换插件」。保留曲库、台名和快捷键。 |
+| 回退到 [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | 退出游戏和 Vodka，运行旧版管理器，选同一启动器并点「备份并替换插件」。v0.3.0 只有中文管理器和中文菜单。 |
+| 恢复上游英文插件 | 退出游戏和 Vodka。使用 [v0.2.0 管理器](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) 选择同一目录，点「备份并替换插件」。回退插件不会自动还原后来改动的设置。 |
 | 临时停用 | 退出游戏，把 `plugins/gta6-custom-radio.asi` 移出 `plugins`，保留同名资源目录。恢复时只放回一份插件。 |
 
 备份保存在 `plugins/gta6-custom-radio/TideFM-backup/`。执行不同操作会产生不同备份。
@@ -27,6 +28,12 @@
 - `station-*.png.bak` 保存替换前已存在的自定义台标。
 
 手动恢复前先退出游戏，另存当前文件。按时间挑选需要的备份，复制回对应位置并还原文件名。插件放在 `plugins/gta6-custom-radio.asi`，配置和台标分别放在其同名目录下的 `radio.ini` 和 `TideFM-station.png`。不要清空 `music`、`TideFM-off` 或备份目录。
+
+## 管理器和游戏菜单的语言
+
+管理器的「简体中文」和「English」按钮在页面顶部，选择启动器之前就能使用。首次启动根据浏览器语言显示中文或英文。手动选择后，管理器将偏好写入当前用户的 `%LOCALAPPDATA%\TideFM\language.txt`，下次启动会读取它。
+
+游戏插件单独保存语言。进入暂停菜单打开「潮汐电台设置」或 **Tide FM Settings**，在「播放」或 **Playback** 页激活第一行 **Language / 语言**。独立 F7 面板也有语言按钮。初始语言跟随 Windows 显示语言，偏好保存在 `plugins/gta6-custom-radio/TideFM-language.txt`。切换不翻译歌曲、歌词或个人台名。部分原生入口标题需要重开菜单或重启游戏才能刷新。
 
 ## 设置台名、台标和播放卡片
 

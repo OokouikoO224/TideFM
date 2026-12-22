@@ -20,6 +20,9 @@ int main() {
     assert(tabs.size()==7);
     for(auto [id,f]:fieldText) {
         TestRow r{std::string(id),"APPEARANCE","VOLUME","Example",std::string(f.oldHelp)+"\n\n"+std::string(f.oldNote)+"\n\nDefault: On"};
+        auto en=r;
+        localize(en,true,false);
+        assert(en.tab==r.tab && en.label==r.label && en.section==r.section && en.help==r.help && en.id==r.id);
         localize(r,true);
         assert(r.id==id && r.tab=="外观" && r.section=="音量" && r.label==f.title);
         assert(r.help.find(f.help)!=std::string::npos && r.help.find("默认")!=std::string::npos);
@@ -40,5 +43,5 @@ int main() {
     assert(read_card(card) && card.title=="回声" && card.artist=="测试" && card.art==p);
     update_now_playing("回声","测试",p);assert(!read_card(card));
     update_now_playing({},{},{});assert(read_card(card) && !card.art && card.title.empty());
-    std::cout<<"PASS: 102 fields, 7 tabs, F7 identity, station name and track preservation, album card revisions\n";
+    std::cout<<"PASS: 102 bilingual fields, 7 tabs, F7 identity, station name and track preservation, album card revisions\n";
 }

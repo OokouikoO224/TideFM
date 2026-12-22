@@ -2,6 +2,15 @@
 
 [项目首页](README.md) · [安装与回退](docs/GUIDE.md#upgrade) · [所有发布包](https://github.com/OokouikoO224/TideFM/releases)
 
+## [v0.3.1](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) · 管理器与游戏菜单双语切换
+
+2026-12-22 · [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip) · [源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.1) · [与 v0.3.0 对比](https://github.com/OokouikoO224/TideFM/compare/v0.3.0...v0.3.1)
+
+- **管理器**　使用顶部的语言按钮切换简体中文和英文，覆盖安装、曲库、设置、台标、诊断和操作提示。首次使用跟随浏览器语言，之后记住手动选择。
+- **游戏菜单**　在「播放」页的「Language / 语言」切换语言，独立 F7 面板也提供语言按钮。游戏语言独立保存，默认跟随 Windows。
+- **文档**　[英文 README](README.en.md) 按实际英文按钮名称重写，配上英文管理器截图。
+- **升级**　从 v0.2.0 或 v0.3.0 更新时，请在新版管理器中选「备份并替换插件」。旧设置和音乐保留。游戏内的字体、菜单焦点和车载播放仍待实机确认。
+
 ## [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) · 中文菜单与个性化电台
 
 2026-12-22 · [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) · [源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.0) · [与 v0.2.0 对比](https://github.com/OokouikoO224/TideFM/compare/v0.2.0...v0.3.0)

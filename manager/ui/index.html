@@ -2,107 +2,120 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tide FM · 潮汐电台</title>
+<title data-en="Tide FM · Music manager">Tide FM · 潮汐电台</title>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="locale.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body>
+<body class="booting">
 <header><div class="shell nav">
- <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.3.0</b>
- <div class="flex"></div><span id="host" class="muted">本机管理器</span>
- <button id="settings" hidden>电台设置</button><button id="exit" class="quiet">退出管理器</button>
+ <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.3.1</b>
+ <div class="flex"></div><span id="host" class="muted"></span>
+ <div class="languages" role="group" aria-label="语言" data-en-label="Language">
+  <button type="button" lang="zh-CN" id="langZh" data-language="zh-CN" aria-pressed="true">简体中文</button>
+  <button type="button" lang="en" id="langEn" data-language="en" aria-pressed="false">English</button>
+ </div>
+ <button id="settings" hidden data-en="Station settings">电台设置</button><button id="exit" class="quiet" data-en="Exit manager">退出管理器</button>
 </div></header>
 <main class="shell">
- <div id="runner" hidden><span class="dot"></span><span id="path"></span><button id="change" class="link">切换启动器</button></div>
+ <div id="runner" hidden><span class="dot"></span><span id="path"></span><button id="change" class="link" data-en="Change launcher">切换启动器</button></div>
  <section id="welcome" hidden>
    <div class="intro">
     <div class="eyebrow">TIDE FM &nbsp; / &nbsp; LOCAL RADIO</div>
-    <h1 id="heading">把喜欢的歌<br>带上车。</h1>
-    <p id="lead">选择你平时启动 GTA VI 的程序。我们会先检查 VISE 和已有的电台文件。</p>
-    <div class="line"><button class="primary" id="pick">选择 vodka.exe</button><button id="install" class="primary" hidden>安装电台</button><button id="check" hidden>重新检查</button></div>
-    <small id="prereq">Windows x64　·　独立 VISE　·　GTA VI 1.0.2.1</small>
+    <h1 id="heading"><span data-en="Your music,">把喜欢的歌</span><br><span data-en="on the road.">带上车。</span></h1>
+    <p id="lead" data-en="Choose the launcher you use for GTA VI. Tide FM will check for VISE and any existing radio files.">选择你平时启动 GTA VI 的程序。我们会先检查 VISE 和已有的电台文件。</p>
+    <div class="line"><button class="primary" id="pick" data-en="Select vodka.exe">选择 vodka.exe</button><button id="install" class="primary" hidden></button><button id="check" hidden data-en="Check again">重新检查</button></div>
+    <small id="prereq" data-en="Windows x64 · Standalone VISE · GTA VI 1.0.2.1">Windows x64　·　独立 VISE　·　GTA VI 1.0.2.1</small>
    </div>
    <div class="art"><div class="freq">TIDE <em>FM</em></div><div class="dial"></div></div>
  </section>
- <div id="steps" hidden><div><i>01</i><h3>安装电台</h3><p>关闭游戏，确认选中常用的 Vodka 目录。</p></div><div><i>02</i><h3>导入音乐</h3><p>添加自己的歌曲，或先用 6 秒试音曲检查。</p></div><div><i>03</i><h3>上车收听</h3><p>打开电台轮盘，选 Custom 和 Local Music。</p></div></div>
+ <div id="steps" hidden>
+   <div><i>01</i><h3 data-en="Install station">安装电台</h3><p data-en="Close the game and choose your usual Vodka folder.">关闭游戏，确认选中常用的 Vodka 目录。</p></div>
+   <div><i>02</i><h3 data-en="Import music">导入音乐</h3><p data-en="Add your songs or start with the six-second test track.">添加自己的歌曲，或先用 6 秒试音曲检查。</p></div>
+   <div><i>03</i><h3 data-en="Tune in">上车收听</h3><p data-en="Open the radio wheel and select Custom, then Local Music.">打开电台轮盘，选 Custom 和 Local Music。</p></div>
+ </div>
  <section id="studio" hidden>
   <div class="title"><div class="line brandLine">
-    <button id="stationCover" aria-label="更换电台封面" title="更换电台封面"><img id="stationBadge" width="62" height="62" src="mark.svg" alt=""><span>电台封面</span></button>
-    <div><div class="eyebrow" id="stationNameShown">LOCAL MUSIC</div><h2>我的曲库 <span id="total"></span></h2></div>
+    <button id="stationCover" aria-label="更换电台封面" title="更换电台封面" data-en-label="Change station artwork" data-en-title="Change station artwork"><img id="stationBadge" width="62" height="62" src="mark.svg" alt=""><span data-en="Logo">电台封面</span></button>
+    <div><div class="eyebrow" id="stationNameShown">LOCAL MUSIC</div><h2><span data-en="My library">我的曲库</span> <span id="total"></span></h2></div>
    </div>
-   <div class="line"><button id="sample">添加试音曲</button><button class="primary" id="add">＋ 添加音乐</button></div>
+   <div class="line"><button id="sample" data-en="Add test track">添加试音曲</button><button class="primary" id="add"><span aria-hidden="true">＋ </span><span data-en="Add music">添加音乐</span></button></div>
   </div>
   <div id="note" hidden></div>
   <div class="columns">
    <div class="library">
-    <button id="drop"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21V4M9 11l7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"/></svg><span>拖入音乐文件，或点击选择<small>MP3 · FLAC · WAV · OGG Vorbis　单曲最多 512 MB</small></span></button>
+    <button id="drop"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21V4M9 11l7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"/></svg><span><span data-en="Drop music here or click to browse">拖入音乐文件，或点击选择</span><small data-en="MP3 · FLAC · WAV · OGG Vorbis · Up to 512 MB per track">MP3 · FLAC · WAV · OGG Vorbis　单曲最多 512 MB</small></span></button>
     <input type="file" id="files" accept=".mp3,.wav,.flac,.ogg" multiple hidden>
     <div id="result" role="status" hidden></div>
-    <div class="tabs"><button class="tab" id="on" aria-pressed="true">轮播中</button><button class="tab" id="off" aria-pressed="false">已移出</button><div class="flex"></div><input id="search" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲或歌手"></div>
+    <div class="tabs"><button class="tab" id="on" aria-pressed="true"></button><button class="tab" id="off" aria-pressed="false"></button><div class="flex"></div><input id="search" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲或歌手" data-en-placeholder="Search tracks or artists" data-en-label="Search tracks or artists"></div>
     <div id="tracks"></div>
-    <div class="toolbar"><button class="link" id="open">打开音乐目录 ↗</button><button class="link" id="scan">重新扫描</button><button class="link" id="repair">修复缺失文件</button></div>
+    <div class="toolbar"><button class="link" id="open" data-en="Open music folder ↗">打开音乐目录 ↗</button><button class="link" id="scan" data-en="Rescan">重新扫描</button><button class="link" id="repair" data-en="Repair missing files">修复缺失文件</button></div>
    </div>
    <aside>
     <div class="card">
-     <div class="cover" id="cover"><span id="coverLabel">TIDE <em>FM</em></span><span class="tag">本机试听</span></div>
+     <div class="cover" id="cover"><span id="coverLabel">TIDE <em>FM</em></span><span class="tag" data-en="Preview">本机试听</span></div>
      <div class="pad">
-      <h3 id="song">选择一首歌开始试听</h3>
-      <p id="artist">试听和游戏内播放相互独立。</p>
+      <h3 id="song"></h3>
+      <p id="artist"></p>
       <audio controls preload="metadata" id="player" hidden></audio>
       <div id="line" hidden></div>
-      <div class="line" id="extras" hidden><button id="coverPick">添加封面</button><button id="lrcPick">添加歌词</button></div>
+      <div class="line" id="extras" hidden><button id="coverPick"></button><button id="lrcPick"></button></div>
       <input type="file" id="image" accept=".jpg,.jpeg,.png" hidden>
       <input type="file" id="text" accept=".lrc" hidden>
      </div>
     </div>
     <div class="card pad" id="diagnostics">
-     <div class="line"><h3>游戏播放检查</h3><div class="flex"></div><button class="link" id="refresh">刷新</button></div>
+     <div class="line"><h3 data-en="Game playback diagnostics">游戏播放检查</h3><div class="flex"></div><button class="link" id="refresh" data-en="Refresh">刷新</button></div>
      <p id="at"></p><div id="signals"></div><p id="local"></p><p id="warning" hidden></p><p id="hint"></p>
-     <details><summary>在游戏里怎么听？</summary><p>进故事模式，上车打开电台轮盘，选 <b id="station">Custom</b>。保持轮盘打开，按 Page Down 切换到 Local Music。默认按 End 下一首、Home 从头播放或上一首、Pause 暂停或继续。</p><p>暂停游戏后从「潮汐电台设置」进入。若左下角显示 F7 提示，也可以按 F7 打开中文面板。先暂停网页试听，再听游戏声音。日志只反映最近一次运行记录。</p></details>
-     <button class="link" id="report">查看诊断摘要</button>
+     <details>
+      <summary data-en="How do I listen in the game?">在游戏里怎么听？</summary>
+      <p><span data-en="In Story Mode, enter a vehicle, open the radio wheel and choose ">进故事模式，上车打开电台轮盘，选 </span><b id="station">Custom</b><span data-en=". Keep the wheel open and press Page Down to switch to Local Music. End skips ahead, Home restarts the track or goes back, and Pause toggles playback.">。保持轮盘打开，按 Page Down 切换到 Local Music。默认按 End 下一首、Home 从头播放或上一首、Pause 暂停或继续。</span></p>
+      <p data-en="Open Tide FM Settings in the pause menu, or press F7 when prompted. The first option under Playback changes the game menu language independently. Stop the browser preview before listening in the car. The log reflects the most recent session.">暂停游戏后进入「潮汐电台设置」，或在出现 F7 提示时按 F7。游戏菜单语言可在「播放」页首项单独切换。先暂停网页试听，再听游戏声音。日志只反映最近一次运行记录。</p>
+     </details>
+     <button class="link" id="report" data-en="View diagnostic summary">查看诊断摘要</button>
     </div>
    </aside>
   </div>
  </section>
  <div id="error" role="alert" hidden></div>
- <footer>潮汐电台 · Tide FM &nbsp; / &nbsp; 中文改版 · 基于 Custom Radio 2.0.1 &nbsp; / &nbsp; 非官方单机模组</footer>
+ <footer data-en="Tide FM　/　Based on Custom Radio 2.0.1　/　Unofficial single-player mod">潮汐电台 · Tide FM &nbsp; / &nbsp; 基于 Custom Radio 2.0.1 &nbsp; / &nbsp; 非官方单机模组</footer>
 </main>
-<dialog id="prefs"><form id="config">
- <h2>电台设置</h2><p>保存会备份 radio.ini 并启用原生轮盘模式。退出游戏后修改，下次启动生效。</p>
- <label>电台名称<input id="Name" required maxlength="48" autocomplete="off"></label>
- <div class="line artEntry"><span>电台封面</span><button type="button" id="editStationArt">预设与自定义 ↗</button></div>
- <label>播放音量 <output id="vol"></output><input id="Volume" type="range" min="1" max="100"></label>
- <label>插播广告概率（%）<input id="Ads" type="number" min="0" max="100" required></label>
- <label>随机播放<input type="checkbox" id="Shuffle"></label>
- <label>切到其他台时继续走时<input type="checkbox" id="Clock"></label>
- <label>重启游戏后续播<input type="checkbox" id="Resume"></label>
- <label>游戏内播放卡片<select id="Card"><option value="2">每首歌都显示</option><option value="1">切歌或切台时</option><option value="0">关闭</option></select></label>
- <label>卡片停留秒数<input id="Duration" type="number" min="1" max="10" required></label>
- <label>显示封面<input type="checkbox" id="Cover"></label>
- <label>启用游戏内歌词<input type="checkbox" id="Lyrics"></label>
- <small>开启后，未匹配到本地歌词时，播放组件可能会向 LRCLIB 查询歌名、歌手和时长。管理器内预览 LRC 无需开启此项。</small>
- <p id="configError"></p>
- <div class="line end"><button type="button" id="cancel">取消</button><button class="primary" type="submit">保存设置</button></div>
+<dialog id="prefs" aria-labelledby="settingsTitle"><form id="config" novalidate>
+ <h2 id="settingsTitle" data-en="Station settings">电台设置</h2><p data-en="Close the game before editing. Saving backs up radio.ini and enables the native radio wheel when you next launch the game.">保存会备份 radio.ini 并启用原生轮盘模式。退出游戏后修改，下次启动生效。</p>
+ <label><span data-en="Station name">电台名称</span><input id="Name" required maxlength="48" autocomplete="off"></label>
+ <div class="line artEntry"><span data-en="Station artwork">电台封面</span><button type="button" id="editStationArt" data-en="Presets and custom artwork ↗">预设与自定义 ↗</button></div>
+ <label><span data-en="Volume">播放音量</span><output id="vol"></output><input id="Volume" type="range" min="1" max="100"></label>
+ <label><span data-en="Ad break chance (%)">插播广告概率（%）</span><input id="Ads" type="number" min="0" max="100" required></label>
+ <label><span data-en="Shuffle">随机播放</span><input type="checkbox" id="Shuffle"></label>
+ <label><span data-en="Keep playing while tuned away">切到其他台时继续走时</span><input type="checkbox" id="Clock"></label>
+ <label><span data-en="Resume after restarting the game">重启游戏后续播</span><input type="checkbox" id="Resume"></label>
+ <label><span data-en="Now Playing card">游戏内播放卡片</span><select id="Card"><option value="2" data-en="Every track">每首歌都显示</option><option value="1" data-en="On track or station change">切歌或切台时</option><option value="0" data-en="Off">关闭</option></select></label>
+ <label><span data-en="Display time (seconds)">卡片停留秒数</span><input id="Duration" type="number" min="1" max="10" required></label>
+ <label><span data-en="Show artwork">显示封面</span><input type="checkbox" id="Cover"></label>
+ <label><span data-en="Enable in-game lyrics">启用游戏内歌词</span><input type="checkbox" id="Lyrics"></label>
+ <small data-en="If enabled, the plugin may send the title, artist and track length to LRCLIB when no local lyrics match. LRC previews work without this option.">开启后，未匹配到本地歌词时，播放组件可能会向 LRCLIB 查询歌名、歌手和时长。管理器内预览 LRC 无需开启此项。</small>
+ <p id="configError" role="alert"></p>
+ <div class="line end"><button type="button" id="cancel" data-en="Cancel">取消</button><button class="primary" type="submit" data-en="Save settings">保存设置</button></div>
 </form></dialog>
 <dialog id="artDialog" aria-labelledby="artTitle">
  <div class="line"><div id="artPreview"><canvas width="256" height="256" id="stationCanvas"></canvas></div>
-  <div class="artIntro"><div class="eyebrow">STATION ART</div><h2 id="artTitle">电台封面</h2><strong id="stationArtLabel"></strong><p id="artChoice"></p></div>
+  <div class="artIntro"><div class="eyebrow">STATION ART</div><h2 id="artTitle" data-en="Station artwork">电台封面</h2><strong id="stationArtLabel"></strong><p id="artChoice"></p></div>
  </div>
- <div class="artOptions" role="group" aria-label="预设台标">
-  <button data-preset="sunset" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=sunset">海岸落日</button>
-  <button data-preset="vinyl" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=vinyl">星际黑胶</button>
-  <button data-preset="pulse" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=pulse">深海电波</button>
+ <div class="artOptions" role="group" aria-label="预设台标" data-en-label="Station artwork presets">
+  <button data-preset="sunset" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=sunset"><span data-en="Coastal Sunset">海岸落日</span></button>
+  <button data-preset="vinyl" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=vinyl"><span data-en="Cosmic Vinyl">星际黑胶</span></button>
+  <button data-preset="pulse" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=pulse"><span data-en="Deep Sea Waves">深海电波</span></button>
  </div>
- <button id="pickStationArt">＋ 自定义图片</button>
+ <button id="pickStationArt"><span aria-hidden="true">＋ </span><span data-en="Custom image">自定义图片</span></button>
  <input id="stationFile" type="file" accept=".png,.jpg,.jpeg" hidden>
- <small>支持 JPG、PNG，最大 4 MB，长边不超过 3000 像素。图片会居中裁成 256 × 256 的方形台标。</small>
- <p>封面单独保存，下次启动游戏后显示在电台轮盘上。已有的曲目封面会保留。</p>
+ <small data-en="Use a JPG or PNG up to 4 MB and 3,000 pixels on the longest side. The center will be cropped to a 256 × 256 square.">支持 JPG、PNG，最大 4 MB，长边不超过 3000 像素。图片会居中裁成 256 × 256 的方形台标。</small>
+ <p data-en="The logo saves separately and appears on the radio wheel when you restart the game. Your track covers stay intact.">封面单独保存，下次启动游戏后显示在电台轮盘上。已有的曲目封面会保留。</p>
  <p id="artError" role="alert" hidden></p>
- <div class="line end"><button id="cancelStation">取消</button><button id="saveStation" class="primary" disabled>保存封面</button></div>
+ <div class="line end"><button id="cancelStation" data-en="Cancel">取消</button><button id="saveStation" class="primary" disabled data-en="Save artwork">保存封面</button></div>
 </dialog>
-<dialog id="summary">
- <h3>诊断摘要</h3><p>内容只保留版本、计数和检查结果，省略启动器路径及曲名。点击复制后可自行粘贴给开发者。</p>
- <textarea id="reportText" rows="13" readonly aria-label="诊断结果"></textarea>
- <div class="line end"><button id="closeSummary">关闭</button><button id="copy" class="primary">复制摘要</button></div>
+<dialog id="summary" aria-labelledby="summaryTitle">
+ <h3 id="summaryTitle" data-en="Diagnostic summary">诊断摘要</h3><p data-en="Only versions, counts and checks are included. Launcher paths and track names are omitted. Copy this summary to share it with the developer.">内容只保留版本、计数和检查结果，省略启动器路径及曲名。点击复制后可自行粘贴给开发者。</p>
+ <textarea id="reportText" rows="13" readonly aria-label="诊断结果" data-en-label="Diagnostic results"></textarea>
+ <div class="line end"><button id="closeSummary" data-en="Close">关闭</button><button id="copy" class="primary" data-en="Copy summary">复制摘要</button></div>
 </dialog>
 </body></html>

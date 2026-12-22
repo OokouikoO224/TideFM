@@ -2,6 +2,7 @@
 // Translate copies presented to the two renderers. Commands and persisted fields
 // stay in their original language. The custom category names must remain unique.
 #pragma once
+#include "tidefm_language.hpp"
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -54,7 +55,8 @@ inline Text help_text(const Text& s,bool keepValue) {
     }
     return out;
 }
-template<class Row> void localize(Row& r,bool native) {
+template<class Row> void localize(Row& r,bool native,bool zh=chinese()) {
+    if(!zh)return;
     if(native) r.tab=word(r.tab); // Keep the English matching key in the Win32 view.
     r.section=label(r.section);
     const auto& id=r.id;

@@ -15,7 +15,7 @@ def png():
 @contextmanager
 def start(root=None):
     with TemporaryDirectory() as config:
-        p=Popen([str(base/'linux')]+([str(root)] if root else []),stdout=PIPE,env={**os.environ,'XDG_CONFIG_HOME':config},text=True)
+        p=Popen([str(base/'linux')]+([str(root)] if root else []),stdout=PIPE,env={**os.environ,'XDG_CONFIG_HOME':config,'LOCALAPPDATA':config},text=True)
         try:
             url=p.stdout.readline().strip()
             assert url.startswith("http://127.0.0.1:")
@@ -27,7 +27,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
     root=Path(temp)/"测试 Vodka (单机) +!";root.mkdir()
     for marker in ['vodka.exe','vise_core.dll','xinput1_4.dll']:(root/marker).touch()
     browser=pw.chromium.launch(headless=True,executable_path=os.environ.get("CHROMIUM","/usr/bin/chromium"),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
-    page=browser.new_page(viewport={"width":1310,"height":910})
+    page=browser.new_page(locale="zh-CN",viewport={"width":1310,"height":910})
     page.set_default_timeout(5500)
     page.on('console',lambda m: print(m.type,m.text[:100]) if m.type=="error" else None)
     errors=[]
@@ -152,7 +152,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert mod.read_bytes()==(base/'manager/tidefm.asi').read_bytes()
             assert any(file.read_bytes()==orig for file in (saved.parent/'TideFM-backup').glob('*.asi.bak'))
             assert old==saved.read_bytes() and song.read_bytes()==before
-            print('PASS actual v0.2 to 0.3 installation preserving existing settings and music')
+            print('PASS v0.2 to v0.3.1 upgrade preserving existing settings and music')
         assert not errors,errors
     except Exception:
         print('DEBUG',errors,page.locator('body').inner_text()[-950:])

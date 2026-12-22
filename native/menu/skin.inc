@@ -5,6 +5,28 @@
     HFONT regular{}, heavy{}, small{};
     HBRUSH paper{}, fieldBrush{};
     HWND header{};
+    bool uiZh=false;
+    void setLanguage(bool zh){
+        uiZh=zh;
+        auto text=[&](int id,const wchar_t* cn,const wchar_t* en){
+            auto wnd=GetDlgItem(panel,id);
+            SetWindowTextW(wnd,zh?cn:en);
+            InvalidateRect(wnd,nullptr,FALSE);
+        };
+        SetWindowTextW(panel,zh?L"Tide FM · 潮汐电台":L"Tide FM Settings");
+        text(launch,L"TIDE FM    电台设置  ·  F7",L"Tide FM Settings  ·  F7");
+        text(language,L"English",L"简体中文");
+        text(select,L"选择",L"Select");
+        text(reset,L"恢复默认",L"Reset item");
+        text(all,L"重置本页",L"Reset tab");
+        text(back,L"返回",L"Back");
+        SendMessageW(tabs,CB_RESETCONTENT,0,0);
+        for(auto& t:menu::stock::tabs){
+            const std::string name(t.title);
+            SendMessageW(tabs,CB_ADDSTRING,0,LPARAM(wide(zh?fm::tidefm::word(name):name).c_str()));
+        }
+        InvalidateRect(header,nullptr,FALSE);
+    }
     fm::tidefm::Playing playingCard;
     static void solid(HDC dc, RECT r, COLORREF c) {
         SetDCBrushColor(dc,c);FillRect(dc,&r,(HBRUSH)GetStockObject(DC_BRUSH));
@@ -42,11 +64,12 @@
             constexpr int heights[]={7,13,19,9,5};
             for(int i=0;i<5;i++) solid(dc,{25+7*i,36-heights[i],29+7*i,36+heights[i]},bg);
         }
-        words(dc,{82,7,r.right-138,39},song.title.empty()?L"潮汐电台":wide(song.title).c_str(),body,heavy);
+        words(dc,{82,7,r.right-138,39},song.title.empty()?(uiZh?L"潮汐电台":L"Tide FM"):wide(song.title).c_str(),body,heavy);
         words(dc,{82,39,r.right-138,65},song.artist.empty()?
-            (song.title.empty()?L"在电台轮盘中选择你的自电台":L"歌手信息暂缺"):wide(song.artist).c_str(),faded,regular);
+            (song.title.empty()?(uiZh?L"在电台轮盘中选择你的自电台":L"Choose your station on the radio wheel"):
+             (uiZh?L"歌手信息暂缺":L"Unknown artist")):wide(song.artist).c_str(),faded,regular);
         words(dc,{r.right-129,11,r.right-12,39},L"TIDE  FM",mint,heavy,true);
-        words(dc,{r.right-129,38,r.right-12,63},L"F7  /  电台设置",faded,small,true);
+        words(dc,{r.right-129,38,r.right-12,63},uiZh?L"F7  /  电台设置":L"F7  /  Settings",faded,small,true);
     }
     void render(DRAWITEMSTRUCT& d) {
         HDC dc=d.hDC;RECT r=d.rcItem;

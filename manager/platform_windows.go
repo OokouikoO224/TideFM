@@ -66,12 +66,21 @@ type openFileName struct {
 	ReservedD, FlagsEx     uint32
 }
 
-func selectExe() (string, error) {
+func systemLanguage() locale {
+	// Primary language ID for Chinese, including regional variants.
+	lang, _, _ := systemProc("kernel32.dll", "GetUserDefaultUILanguage").Call()
+	if lang&0x3ff == 0x04 {
+		return chinese
+	}
+	return english
+}
+
+func selectExe(language locale) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	filter := utf16.Encode([]rune("Vodka (vodka.exe)\x00vodka.exe\x00\x00"))
 	out := make([]uint16, 32768)
-	of := openFileName{Filter: &filter[0], FilterIndex: 1, File: &out[0], MaxFile: uint32(len(out)), Title: wide("选择平时启动 GTA VI 使用的 vodka.exe"), Flags: 0x80000 | 0x1000 | 0x800 | 8 | 0x02000000}
+	of := openFileName{Filter: &filter[0], FilterIndex: 1, File: &out[0], MaxFile: uint32(len(out)), Title: wide(language.text("选择平时启动 GTA VI 使用的 vodka.exe")), Flags: 0x80000 | 0x1000 | 0x800 | 8 | 0x02000000}
 	of.Size = uint32(unsafe.Sizeof(of))
 	if of.Size != 152 {
 		return "", fmt.Errorf("需要 Windows x64")
@@ -81,7 +90,7 @@ func selectExe() (string, error) {
 	if ok == 0 {
 		code, _, _ := systemProc("comdlg32.dll", "CommDlgExtendedError").Call()
 		if code != 0 {
-			return "", fmt.Errorf("无法打开文件选择窗口 (0x%X)，也可将 vodka.exe 拖放到 TideFM.exe 上", code)
+			return "", fmt.Errorf("%s (0x%X)", language.text("无法打开文件选择窗口，也可将 vodka.exe 拖放到 TideFM.exe 上"), code)
 		}
 		return "", nil
 	}

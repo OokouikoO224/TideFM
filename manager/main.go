@@ -71,7 +71,7 @@ func (a *app) start() {
 	if len(os.Args) > 1 {
 		if dir, e := filepath.Abs(os.Args[1]); e == nil {
 			if e = a.use(dir, false); e != nil {
-				alert(e.Error())
+				alert(startupLanguage().text(e.Error()))
 			}
 		}
 		return
@@ -146,6 +146,8 @@ func (a *app) action(r *http.Request) any {
 	route := r.URL.Path
 	q := r.URL.Query()
 	switch route {
+	case "/api/language":
+		return languagePreference(r)
 	case "/exit":
 		select {
 		case a.quit <- struct{}{}:
@@ -153,7 +155,7 @@ func (a *app) action(r *http.Request) any {
 		}
 		return nil
 	case "/pick":
-		dir, e := selectExe()
+		dir, e := selectExe(requestLanguage(r))
 		if e != nil {
 			return e
 		}
@@ -245,7 +247,7 @@ func (a *app) handler(host, prefix string) http.Handler {
 	for _, name := range []string{"audio", "cover", "lyrics"} {
 		mux.HandleFunc("GET /"+name, a.media)
 	}
-	for _, route := range []string{"GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /art", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
+	for _, route := range []string{"GET /api/language", "POST /api/language", "GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /art", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
 		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == "POST" {
 				if r.Header.Get("X-Tide") != "manager" {
@@ -260,7 +262,7 @@ func (a *app) handler(host, prefix string) http.Handler {
 				}
 				r.Body = http.MaxBytesReader(w, r.Body, n)
 			}
-			respond(w, a.action(r))
+			respond(w, requestLanguage(r).localize(a.action(r)))
 		})
 	}
 	scoped := http.StripPrefix(strings.TrimSuffix(prefix, "/"), mux)
@@ -290,7 +292,7 @@ func main() {
 	}()
 	ln, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
-		alert("无法启动本机管理器：" + e.Error())
+		alert(startupLanguage().text("无法启动本机管理器。") + " " + e.Error())
 		return
 	}
 	defer ln.Close()
@@ -303,7 +305,7 @@ func main() {
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	if e = launch("http://" + host + prefix); e != nil {
-		alert(e.Error())
+		alert(startupLanguage().text(e.Error()))
 		return
 	}
 	tick := time.NewTicker(time.Minute)
@@ -313,7 +315,7 @@ func main() {
 		case <-a.quit:
 		case e = <-done:
 			if e != nil {
-				alert(e.Error())
+				alert(startupLanguage().text(e.Error()))
 			}
 			return
 		case <-tick.C:

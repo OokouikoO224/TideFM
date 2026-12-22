@@ -98,8 +98,10 @@ def apply(tree):
         const bool cover=s.np_cover && s.np_cover->w>0 && s.np_cover->h>0;
         // Reserve the artwork slot while the worker decodes. A vector waveform
         // fills the same space if both the song and the station have no image.
-        const auto headline=custom ? std::string(s.np_paused ? "已暂停" : "正在播放")+"  /  "+s.np_station : std::string("正在播放");
-        const auto performer=custom && s.np_artist.empty() ? std::string("未知歌手") : s.np_artist;
+        const bool zh=fm::tidefm::chinese();
+        const char* headingNow=zh?"正在播放":"NOW PLAYING";
+        const auto headline=custom ? std::string(s.np_paused ? (zh?"已暂停":"PAUSED") : headingNow)+"  /  "+s.np_station : std::string(headingNow);
+        const auto performer=custom && s.np_artist.empty() ? std::string(zh?"未知歌手":"Unknown artist") : s.np_artist;
         const float side=(cover || (custom && s.np_show_art))?std::floor(std::max(0.f,measure(heading,"Ag").h+pad*1.65f+measure(title,"Ag").h+
             (performer.empty()?0.f:measure(body,"Ag").h+.13f*em)+pad*.8f-2*pad)):0.f;''')
     hud('''        auto head=fit(heading,"NOW PLAYING",limit);
@@ -139,6 +141,8 @@ def apply(tree):
     renderer("if(!canvas_id || uploaded!=img)return;", "if(!canvas_id || uploaded.get()!=img)return;")
 
     pending[src / "tide_hud.hpp"] = (LOCAL / "tide_hud.hpp").read_text(encoding="utf-8")
+    if not (src / "tidefm_language.hpp").exists():
+        pending[src / "tidefm_language.hpp"] = (LOCAL.parent / "menu" / "tidefm_language.hpp").read_text(encoding="utf-8")
     for file, body in pending.items():
         file.write_bytes(body.encode("utf-8"))
     print(f"Tide FM HUD: updated {len(pending)} source files")

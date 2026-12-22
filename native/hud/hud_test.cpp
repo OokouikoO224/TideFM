@@ -6,6 +6,7 @@
 using namespace fm;
 
 static void run(float w, float h) {
+    const bool zh=tidefm::chinese();
     auto measure=[h](hud::Face f,const std::string& text) {
         const float em=h*(f==hud::button?.020f:f==hud::body?.023f:.027f);
         float advance=0;
@@ -31,9 +32,9 @@ static void run(float w, float h) {
             }
         }
         if(wheel) {
-            assert(c.controls.labels[0].text=="自电台操作");
-            assert(c.controls.labels[1].text=="播放 / 暂停");
-            assert(c.controls.labels[2].text=="下一首");
+            assert(c.controls.labels[0].text==(zh?"自电台操作":"CUSTOM RADIO CONTROLS"));
+            assert(c.controls.labels[1].text==(zh?"播放 / 暂停":"PLAY / PAUSE"));
+            assert(c.controls.labels[2].text==(zh?"下一首":"NEXT SONG"));
             assert(c.controls.glyphs[0].key=="Pause");
             assert(!hud::Bounds(c.controls.x,c.controls.y,c.controls.w,c.controls.h)
                    .intersects(c.track.x,c.track.y,c.track.w,c.track.h));
@@ -43,7 +44,7 @@ static void run(float w, float h) {
     auto loading=present(true);
     assert(!loading.art && loading.art_w>0 && loading.boxes.size()>=10);
     assert(loading.labels.size()==3);
-    assert(loading.labels[0].text.find("正在播放")!=std::string::npos);
+    assert(loading.labels[0].text.find(zh?"正在播放":"NOW PLAYING")!=std::string::npos);
     assert(loading.labels[0].text.find(s.np_station)!=std::string::npos);
     assert(loading.labels[1].text==s.np_title && loading.labels[2].text==s.np_artist);
     auto image=std::make_shared<CoverImage>();
@@ -56,8 +57,8 @@ static void run(float w, float h) {
     s.np_paused=true;
     s.np_artist.clear();
     auto paused=present(false);
-    assert(paused.labels[0].text.find("已暂停")!=std::string::npos);
-    assert(paused.labels[2].text=="未知歌手");
+    assert(paused.labels[0].text.find(zh?"已暂停":"PAUSED")!=std::string::npos);
+    assert(paused.labels[2].text==(zh?"未知歌手":"Unknown artist"));
     s.np_show_art=false;
     s.np_cover.reset();
     auto text_only=present(false);
@@ -155,7 +156,11 @@ int main() {
     assert(hud::tide_action("Next source (hold 1.5s)")=="下一音源 · 长按 1.5 秒");
     assert(hud::tide_action("Custom artist")=="Custom artist");
     for(auto wh : {std::pair{1280,720}, {1920,1080}, {2560,1440}, {3440,1440}, {3840,2160}}) {
+        tidefm::language_zh=true;
         run(float(wh.first),float(wh.second));
-        std::cout<<"HUD layout PASS "<<wh.first<<" x "<<wh.second<<'\n';
+        tidefm::language_zh=false;
+        assert(hud::tide_action("Next source (hold 1.5s)")=="Next source (hold 1.5s)");
+        run(float(wh.first),float(wh.second));
+        std::cout<<"HUD layout zh-CN + en PASS "<<wh.first<<" x "<<wh.second<<'\n';
     }
 }
