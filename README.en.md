@@ -14,6 +14,8 @@
   </p>
 </div>
 
+> **v0.3.2 local preview** — This build addresses the game responding to keyboard and mouse input while the F7 panel is open. The download above still points to v0.3.1, the latest release. To try the fix, use `TideFM.exe` from the preview ZIP. [F7 troubleshooting in Chinese](docs/GUIDE.md#f7)
+
 ![The music manager showing the playlist, album art, playback controls and synced lyrics](docs/images/studio.en.png)
 
 *The v0.3.1 manager running in a local browser with sample tracks. The in-game Now Playing card and pause menu appear separately.*
@@ -39,7 +41,15 @@ The manager and the game remember their choices separately. The game initially f
 2. **Add some music.** Click **Add test track** or drag unencrypted MP3, FLAC, PCM WAV or OGG Vorbis files into the library. Each track can be up to 512 MB. Stop the browser preview before launching the game.
 3. **Tune in.** Enter Story Mode, get into a vehicle and open the radio wheel. Choose **Custom** or your station name. If you have multiple sources, keep the wheel open and press <kbd>Page Down</kbd> to switch to **Local Music**.
 
-**Upgrading from v0.2.0 or v0.3.0?** Open the new manager, select the same launcher and click **Back up and replace plugin**. Your music and settings carry over. To show artwork at the start of each track, open **Station settings**, choose **Every track**, check **Show artwork** and click **Save settings**. [Upgrade and rollback guide](docs/GUIDE.md#upgrade)
+**Upgrading from an earlier version?** Open the new manager, select the same launcher and click **Back up and replace plugin**. Your music and settings carry over. To show artwork at the start of each track, open **Station settings**, choose **Every track**, check **Show artwork** and click **Save settings**. [Upgrade and rollback guide](docs/GUIDE.md#upgrade)
+
+## Using the F7 panel in the v0.3.2 preview
+
+Pause the game and press <kbd>F7</kbd> when prompted. Pick **Sources**, **Stations** or another tab from the dropdown. You can also press <kbd>Ctrl</kbd> + <kbd>Tab</kbd> for the next tab or add <kbd>Shift</kbd> for the previous one. Press <kbd>F7</kbd> again to close the panel and return to the game, even in a submenu or while editing.
+
+The manager installs `tidefm-menu-032.exe` alongside `gta6-custom-radio.asi` in `plugins`. The plugin starts the panel in a separate foreground process to receive keyboard and mouse input. You can close the manager. If your setup shows the native sidebar entry, use it as usual. Input handling still needs testing in the game.
+
+If the panel stays hidden, try borderless windowed mode. If F7 also switches the camera, try temporarily disabling first-person view in Vodka.
 
 ## Make the station yours
 
@@ -75,7 +85,7 @@ Custom images can be up to 4 MB and 3,000 pixels on the longest side. The manage
 | [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | Chinese in-game settings, Now Playing card, custom station name and artwork | [Download ZIP · 17.01 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) |
 | [v0.2.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) | Chinese manager with the original English game plugin, for rollback or comparison | [Download ZIP · 14.79 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.2.0/TideFM-0.2.0-Windows-x64.zip) |
 
-Both Windows packages include the manager, plugin and a test track. GitHub's **Source code** archives are for developers. Each release lists the SHA-256 checksum for its Windows ZIP.
+Each Windows package includes the manager, plugin and a test track. GitHub's **Source code** archives are for developers. Each release lists the SHA-256 checksum for its Windows ZIP.
 
 ## Development and licensing
 

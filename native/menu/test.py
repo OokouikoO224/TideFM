@@ -26,3 +26,6 @@ with TemporaryDirectory() as work:
                     str(temp/'settings.cpp'), str(src/'menu_ui.cpp'), str(here/'language_test.cpp'),
                     '-o',str(binary)], check=True)
     subprocess.run([str(binary)], cwd=work, check=True)
+    subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-I',work,'-I',str(src),
+                    str(here/'snapshot_test.cpp'),'-o',str(temp/'snapshot-test')], check=True)
+    subprocess.run([str(temp/'snapshot-test')], cwd=work, check=True)

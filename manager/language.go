@@ -176,6 +176,8 @@ var managerEnglish = map[string]string{
 	"内置上游压缩包校验失败":                          "The bundled upstream ZIP failed its integrity check.",
 	"电台组件不完整":                              "Some radio components are missing.",
 	"双语播放插件校验失败":                           "The bilingual plugin failed its integrity check.",
+	"F7 菜单程序校验失败":                          "The F7 menu program failed its integrity check.",
+	menuConflict:                           "Could not verify " + menuFile + ". Close the game, move the existing file out of the plugins folder, then click Check again.",
 	"其他版本":                                 "Other version",
 	"原版 Custom Radio 2.0.1":                "Original Custom Radio 2.0.1",
 	"检测到集成式 script-host。此版只支持独立 VISE，请选择另一套启动器。": "Integrated script-host detected. Select a launcher with standalone VISE.",

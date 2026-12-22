@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Run via test.py in a disposable working directory.
 #include "menu_native.hpp"
-#include "tidefm_zh.hpp"
+#include <tidefm_zh.hpp>
 #include <cassert>
 #include <iostream>
 #include <set>
 
+#include "session_test.inc"
 int main() {
     namespace fs=std::filesystem;
     using namespace fm;
@@ -67,5 +68,6 @@ int main() {
     assert(!tidefm::chinese());
     assert(pane.items().front().help.find("session only")!=std::string::npos);
     pane.close();
+    test_session();
     std::cout<<"PASS: native and F7 language switching, 7 tabs, stale events, persistence, fallback, user data preserved\n";
 }

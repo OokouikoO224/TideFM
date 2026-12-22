@@ -10,6 +10,8 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 HASH = {
+    "src/menu_native_input.inc":"af6240dcbff1e568995bee6ee9b84c39751a524a195e0f18cec70a1be9980206",
+    "src/menu_pause_row.hpp":"d479c02575c93aff045819a07aa1360f42f1459a4f898ac0cec80c29392321aa",
     "src/menu_shared_pause.hpp":"90ab7b376582c526ffc16a6a4c5c75668cea8a9f705d17103e42cf95e02f393a",
     "src/menu_native.hpp":"bd62a1292629c2fe25217cdcb4a432fc543d02ea7b44e1cfa1280cec1215b796",
     "src/menu_native.inc":"071fce4bc39fecd14535c033f25ea8ace4fc2a76fd35d469d093786f0afb07ee",
@@ -74,47 +76,38 @@ def sub(s,before,after,n=1):
     if s.count(before)!=n:raise ValueError('Unexpected upstream text: '+repr(before))
     return s.replace(before,after)
 
-def shared(s):
-    s=sub(s,'#include "menu_native.hpp"','#include "menu_native.hpp"\n#include "tidefm_zh.hpp"\n#include "tidefm_now_card.hpp"')
-    s=sub(s,'    int index(){',read('skin.inc')+'    int index(){')
-    s=sub(s,'reset, all, back };','reset, all, back, language };')
-    s=sub(s,'        }else if(open && req.action==tab', '''        }else if(open && req.action==language){
-            model.change_language();
-        }else if(open && req.action==tab''')
-    s=sub(s,'    std::vector<Row> snapshot;', '''    std::vector<Row> snapshot;
-    bool snapshotZh=true;''')
-    s=sub(s,'snapshot=model.items();++revision;', 'snapshot=model.items();snapshotZh=fm::tidefm::chinese();++revision;')
-    s=sub(s,'else if(action!=launch){','else if(action!=launch && action!=language){')
-    s=sub(s,'LOWORD(w)<=back)', 'LOWORD(w)<=language)')
-    s=sub(s,'bool show,large,changed;', 'bool show,large,changed,zh;')
-    s=sub(s,'large=expanded;t=current;', 'large=expanded;t=current;zh=snapshotZh;')
-    s=sub(s,'        if(full!=large || changed){', '''        if(changed && uiZh!=zh)setLanguage(zh);
-        if(full!=large || changed){''')
+def split_panel(original):
+    # Reuse the pinned upstream row dispatch, detail and list rendering. Keep
+    # platform and input ownership code in readable, separately tested files.
+    def part(start,stop):
+        i=original.index(start)
+        return original[i:original.index(stop,i)].rstrip()
+    session=sub(read('tidefm_session.hpp'),'    // @DISPATCH@',
+                part('    static bool dispatch(', '    bool tick('))
+    s=read('tidefm_panel.cpp')
+    s=sub(s,'    // @WIDE@',part('    static std::wstring wide(', '    int index('))
+    s=sub(s,'    // @SKIN@',read('skin.inc'))
+    s=sub(s,'    // @DETAIL@',part('    int index(', '    void send('))
+    s=sub(s,'        // @REFRESH@',part('        if(full!=large || changed){','        RECT rc{};GetClientRect(game'))
+    s=sub(s,'        // @CONTROLS@',part('        auto add=[&]', '        add(launch,')+'\n'+read('controls.inc'))
+    s=sub(s,'WPARAM(GetStockObject(DEFAULT_GUI_FONT))','WPARAM(regular)')
+    s=sub(s,'                SendMessageW(tabs,CB_SETCURSEL,t,0);',
+          '                if(!SendMessageW(tabs,CB_GETDROPPEDSTATE,0,0))SendMessageW(tabs,CB_SETCURSEL,t,0);')
+    s=sub(s,'                const bool child=', '                EnableWindow(tabs,!editing);\n                const bool child=')
     s=sub(s,'                std::string name(menu::stock::tabs[t].title);', '''                EnableWindow(GetDlgItem(panel,language),!editing);
                 std::string name(menu::stock::tabs[t].title);''')
-    s=sub(s,'        if(self && m==WM_CLOSE){','''        if(self && (m==WM_DRAWITEM || m==WM_MEASUREITEM || m==WM_ERASEBKGND || m==WM_CTLCOLORSTATIC ||
-            m==WM_CTLCOLORLISTBOX || m==WM_CTLCOLOREDIT || m==WM_CTLCOLORBTN))return self->skinEvent(h,m,w,l);
-        if(self && m==WM_CLOSE){''')
     s=sub(s,'        SetWindowTextW(description,wide(row.section+"\\n"+row.help).c_str());',r'''        auto help=wide(row.section+"\n"+row.help);
         std::wstring lines;
         for(wchar_t c:help){if(c==L'\n')lines+=L'\r';if(c!=L'\r')lines+=c;}
         SetWindowTextW(description,lines.c_str());''')
-    s=sub(s,'        const bool entering=!full && large;','''        if(large && fm::tidefm::read_card(playingCard))InvalidateRect(header,nullptr,FALSE);
-        const bool entering=!full && large;''')
     s=sub(s,'            if(full){','''            if(full){
                 if(changed)for(auto& item:view)fm::tidefm::localize(item,false,uiZh);''')
     s=sub(s,'row.current?"   On":"   Off"','row.current?(uiZh?"   ·  开":"   ·  On"):(uiZh?"   ·  关":"   ·  Off")')
     s=sub(s,'text.find(": ")==std::string::npos','text.find("  ·  ")==std::string::npos && text.find(": ")==std::string::npos')
     s=sub(s,'"   (locked)"','(uiZh?"   ·  未启用":"   ·  Locked")')
-    s=sub(s,'(rc.right-640)/2','(rc.right-678)/2')
-    s=sub(s,'(rc.bottom-448)/2','(rc.bottom-530)/2')
-    s=sub(s,'full?640:224,height=full?448:42','full?678:224,height=full?530:42')
-    s=sub(s,'L"Custom Radio Settings"','L"Tide FM · 潮汐电台"')
-    s=sub(s,'        SetWindowLongPtrW(panel','        setupSkin();\n        SetWindowLongPtrW(panel')
-    s=sub(s,'WPARAM(GetStockObject(DEFAULT_GUI_FONT))','WPARAM(regular)')
-    s=s[:s.index('        add(launch,')]+read('controls.inc')+s[s.index('        while(!stopping'):]
-    s=sub(s,'        DestroyWindow(panel);','        DestroyWindow(panel);clearSkin();')
-    return s
+    return {'src/tidefm_session.hpp':session,'src/tidefm_panel.cpp':s,
+            'src/tidefm_snapshot.hpp':read('tidefm_snapshot.hpp'),
+            'src/menu_shared_pause.hpp':read('tidefm_host.hpp')}
 
 def language_row(s):
     s='#include "tidefm_language.hpp"\n'+s
@@ -154,13 +147,20 @@ def apply(root):
         'src/tidefm_now_card.hpp':read('tidefm_now_card.hpp'),
         'src/tidefm_zh.hpp':read('tidefm_zh.hpp'),
         'src/tidefm_words.inc':compile_dictionary(src['src/menu_catalog.inc']),
-        'src/menu_shared_pause.hpp':shared(src['src/menu_shared_pause.hpp']),
+        **split_panel(src['src/menu_shared_pause.hpp']),
     }
     p='src/plugin.cpp'
     updated[p]=sub(sub(src[p], '#include "menu_pause_row.hpp"',
                       '#include "menu_pause_row.hpp"\n#include "tidefm_language.hpp"'),
                    '    CreateDirectoryW(dir.c_str(), nullptr);\n    CreateDirectoryW((dir + L"\\\\music").c_str(), nullptr);',
                    '    CreateDirectoryW(dir.c_str(), nullptr);\n    fm::tidefm::load_language(dir);\n    CreateDirectoryW((dir + L"\\\\music").c_str(), nullptr);')
+    updated[p]=sub(updated[p],'native_editor.tick(native && focused && fm::pause_row::active());',
+        'native_editor.tick(native && fm::pause_row::editor_focused(focused) && fm::pause_row::active());')
+    p='src/menu_pause_row.hpp'
+    updated[p]=sub(src[p],'bool active();','bool active();\nbool editor_focused(bool);\nbool f7_open();')
+    p='src/menu_native_input.inc'
+    updated[p]=sub(src[p],'        sample(p,keys,GetTickCount64());',
+        '        if(fm::pause_row::f7_open())keys[VK_F7]=0; // reserved even during rebinding\n        sample(p,keys,GetTickCount64());')
     p='src/menu_pause_row.cpp'
     updated[p]=sub(sub(src[p],'    bool cr_publish(const Wire*,size_t);',
                        '    void cr_tide_language(bool);\n    bool cr_publish(const Wire*,size_t);'),
@@ -169,6 +169,25 @@ def apply(root):
     cr_tide_language(zh);
     if(zh)for(auto& row:rendered)fm::tidefm::localize(row,true,zh);
     for(const auto& r:rendered)''')
+    updated[p]=sub(updated[p],'if(shared){companion.refresh=true;', 'if(shared || companion.open){companion.refresh=true;')
+    updated[p]=sub(updated[p],'bool active(){return shared ? companion.open : ready && cr_active();}', '''bool f7_open(){return companion.open;}
+bool editor_focused(bool game){return companion.open ? companion.foreground() : game;}
+bool active(){return companion.open || (!shared && ready && cr_active());}''')
+    updated[p]=sub(updated[p],'paused && pause_hud_visible(),focused);','paused && pause_hud_visible(),focused,report.load());',2)
+    updated[p]=sub(updated[p],'if(companion.open)companion.tick','if(companion.attempted)companion.tick')
+    p='CMakeLists.txt'
+    updated[p]=(root/p).read_text('utf-8')+'''
+add_executable(tidefm-menu-032 WIN32 src/tidefm_panel.cpp)
+target_compile_features(tidefm-menu-032 PRIVATE cxx_std_20)
+target_compile_definitions(tidefm-menu-032 PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
+target_link_libraries(tidefm-menu-032 PRIVATE user32 gdi32)
+set_target_properties(tidefm-menu-032 PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/modules")
+if(MSVC)
+    target_compile_options(tidefm-menu-032 PRIVATE /W3 /permissive- /utf-8)
+endif()
+add_dependencies(gta6-custom-radio tidefm-menu-032)
+'''
     p='third_party/radio-native/src/native_screen.rs'
     updated[p]=sub(sub(src[p],'fn static_text(hash: u32) -> Option<*const c_char> {','''static TIDE_CHINESE: AtomicBool = AtomicBool::new(true);
 
@@ -209,6 +228,7 @@ fn static_text(hash: u32) -> Option<*const c_char> {'''),
     p='tests/menu_native_checks.inc'
     if (root/p).exists():
         updated[p]=sub((root/p).read_text('utf-8'),'size_t(expected+4)','size_t(expected+5)',2)
+        updated[p]=sub(updated[p],'first_sections.front()=="VOLUME"', 'first_sections.front()=="TIDE FM"')
     for p,data in updated.items():
         (root/p).write_bytes(data.encode())
     print('Tide FM: bilingual F7 and native menus, 102 settings, language selector and metadata header.')

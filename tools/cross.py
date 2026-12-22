@@ -54,7 +54,7 @@ def compile(f):
 if __name__=='__main__':
  if len(sys.argv)>1:sources=[s for s in sources if P(s).stem in sys.argv[1:]]
  with cf.ThreadPoolExecutor(5) as pool:
-  if not all(list(pool.map(compile,sources))):sys.exit(1)
+  if not all(list(pool.map(compile,sources+([] if len(sys.argv)>1 else ["src/tidefm_panel.cpp"])))):sys.exit(1)
  if len(sys.argv)>1:sys.exit(0)
  rc=obj/'custom_logo.rc'
  rc.write_text((src/'src/custom_logo.rc.in').read_text().replace('@CMAKE_CURRENT_SOURCE_DIR@',str(src)))
@@ -64,4 +64,8 @@ if __name__=='__main__':
  cmd=['lld-link','/dll','/machine:x64','/Brepro','/dynamicbase','/nxcompat','/opt:ref','/opt:icf','/incremental:no','/out:gta6-custom-radio.asi']
  cmd+=['/libpath:'+str(d) for d in (crt/'lib/x86_64',sdk/'lib/ucrt/x86_64',sdk/'lib/um/x86_64')]
  cmd+=[str(obj/(P(s).stem+'.obj')) for s in sources]+[str(obj/'logo.res'),str(root/'tmp/rustbuild/x86_64-pc-windows-msvc/release/radio_native.lib')]+[l+'.lib' for l in libs]
- sys.exit(sp.call(cmd,env=env))
+ sp.run(cmd,env=env,check=True)
+ helper=['lld-link','/subsystem:windows','/machine:x64','/Brepro','/dynamicbase','/nxcompat','/opt:ref','/opt:icf','/incremental:no','/out:tidefm-menu-032.exe']
+ helper+=[s for s in cmd if s.startswith('/libpath:')]
+ helper+=[str(obj/'tidefm_panel.obj'),'kernel32.lib','user32.lib','gdi32.lib']
+ sp.run(helper,env=env,check=True)

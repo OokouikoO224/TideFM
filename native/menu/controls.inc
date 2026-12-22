@@ -11,4 +11,4 @@
         auto button=[&](int id,const wchar_t* text,int x,int w){add(id,L"BUTTON",text,BS_OWNERDRAW|WS_TABSTOP,x,478,w,37);};
         button(less,L"−",14,52);button(more,L"+",73,52);button(select,L"",132,118);
         button(reset,L"",257,130);button(all,L"",394,130);button(back,L"",531,131);
-        setLanguage(fm::tidefm::chinese());
+        setLanguage(true);

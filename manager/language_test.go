@@ -142,7 +142,7 @@ func TestManagerLocalization(t *testing.T) {
 		if st.Diag.Local != title || st.Settings["station_name"] != station || len(tracks) != 1 || tracks[0].Title != title || tracks[0].File != title+".mp3" {
 			t.Fatalf("localized user data: %+v, %+v", st, tracks)
 		}
-		if st.Version != "2.0.1 · Tide FM 0.3.1" || st.Other || st.Diag.Hint == "" || st.Diag.Warning == "" || tracks[0].Issue == "" {
+		if st.Version != "2.0.1 · Tide FM 0.3.2" || !st.MenuReady || st.Other || st.Diag.Hint == "" || st.Diag.Warning == "" || tracks[0].Issue == "" {
 			t.Fatal(st, tracks)
 		}
 		if lang == english {
@@ -174,12 +174,13 @@ func TestManagerLocalization(t *testing.T) {
 }
 
 func TestPluginVersions(t *testing.T) {
-	current := hash([]byte("v0.3.1 test fixture"))
+	current := hash([]byte("v0.3.2 test fixture"))
 	for _, tc := range []struct {
 		digest, label string
 		other         bool
 	}{
-		{current, "2.0.1 · Tide FM 0.3.1", false},
+		{current, "2.0.1 · Tide FM 0.3.2", false},
+		{v031PluginSHA, "2.0.1 · Tide FM 0.3.1", true},
 		{v030PluginSHA, "2.0.1 · Tide FM 0.3.0", true},
 		{originalPluginSHA, "Original Custom Radio 2.0.1", true},
 		{hash([]byte("unknown plugin")), "Other version", true},

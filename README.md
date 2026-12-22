@@ -14,13 +14,15 @@
   </p>
 </div>
 
+> **v0.3.2 本地测试版**　针对 F7 菜单和游戏同时响应键鼠的问题，测试版改用独立窗口接收输入。上方下载链接仍为已发布的 v0.3.1。拿到测试包后，请用包内的 `TideFM.exe` 升级。[F7 用法与排错](docs/GUIDE.md#f7)
+
 ![中文曲库管理器展示轮播列表、专辑封面、试听进度和同步歌词](docs/images/studio.png)
 
 *图为 v0.3.1 本地管理器，使用演示曲目。游戏内的播放卡片和暂停菜单是另外两个界面。*
 
 Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲、挑选台标，再由游戏插件负责车内播放。导入完成后可以关闭管理器。
 
-> **安装前**　请准备 Windows x64、[Vodka](https://github.com/skuza-oss/vodka) 和独立版 [VISE](https://github.com/letilav0/VISE)。目标环境为 GTA VI 1.0.2.1、VISE 0.9.5，暂不支持集成式 script-host。v0.3.1 已完成编译、管理器试听和模拟升级测试，车内声音、中文字体及按键焦点仍待实机确认。[查看测试范围](TESTING.md)
+> **安装前**　请准备 Windows x64、[Vodka](https://github.com/skuza-oss/vodka) 和独立版 [VISE](https://github.com/letilav0/VISE)。目标环境为 GTA VI 1.0.2.1、VISE 0.9.5，暂不支持集成式 script-host。v0.3.2 已完成编译、管理器试听和模拟升级测试，车内声音、中文字体及按键焦点仍待实机确认。[查看测试范围](TESTING.md)
 
 ## 切换界面语言
 
@@ -31,11 +33,19 @@ Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲
 
 ## 第一次上车
 
-1. **装好电台。** 退出游戏和所有 Vodka 进程。完整解压上方的 Windows 安装包，运行 `TideFM.exe`，选择平时启动游戏的 `vodka.exe`，再点「安装电台」。
+1. **装好电台。** 退出游戏和所有 Vodka 进程。完整解压所选版本的 Windows 安装包，运行 `TideFM.exe`，选择平时启动游戏的 `vodka.exe`，再点「安装电台」。
 2. **先听一首。** 点「添加试音曲」，或将未加密的 MP3、FLAC、PCM WAV、OGG Vorbis 拖入曲库。单曲最大 512 MB。进游戏前先停掉网页试听。
 3. **切到自电台。** 进入故事模式，上车打开电台轮盘，选 **Custom** 或自己取的台名。如果有多个音源，保持轮盘打开，按 <kbd>Page Down</kbd> 切到 **Local Music**。
 
-**已经装了 v0.2.0 或 v0.3.0？** 用新版管理器选择原来的启动器，点「备份并替换插件」。升级保留音乐和原设置。想在每首歌开始时看到封面，在「电台设置」选择「每首歌都显示」，勾选「显示封面」，点「保存设置」。[升级与回退指南](docs/GUIDE.md#upgrade)
+**已经装了旧版？** 用新版管理器选择原来的启动器，点「备份并替换插件」。升级保留音乐和原设置。想在每首歌开始时看到封面，在「电台设置」选择「每首歌都显示」，勾选「显示封面」，点「保存设置」。[升级与回退指南](docs/GUIDE.md#upgrade)
+
+## v0.3.2 测试版的 F7 面板
+
+暂停游戏，出现提示后按 <kbd>F7</kbd>。打开顶部下拉框选择「音源」「电台」等页面，或用 <kbd>Ctrl</kbd> + <kbd>Tab</kbd> 切到下一页，加按 <kbd>Shift</kbd> 切到上一页。再按一次 <kbd>F7</kbd> 即可从任意子页或编辑状态关闭面板，回到游戏。
+
+管理器会将 `tidefm-menu-032.exe` 和 `gta6-custom-radio.asi` 一起安装到 `plugins`。插件自动启动独立的前台窗口来接收键鼠，管理器可以关闭。若暂停菜单直接显示原生侧栏入口，按原来的方式操作即可。键鼠隔离仍待实机验证。
+
+如果看不到面板，可试用无边框窗口模式。若按 F7 同时切换了游戏视角，可临时关闭 Vodka 的第一人称视角后重试。
 
 ## 给电台换个样子
 
@@ -71,7 +81,7 @@ Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲
 | [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | 中文游戏菜单、播放卡片、台名与台标自定义 | [下载 ZIP · 17.01 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) |
 | [v0.2.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) | 中文曲库管理器搭配英文游戏插件，供旧版回退与对照 | [下载 ZIP · 14.79 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.2.0/TideFM-0.2.0-Windows-x64.zip) |
 
-两个版本均附带管理器、插件和试音曲。GitHub 自动提供的 **Source code** 归档用于开发。安装包的 SHA-256 见各版发布说明。
+以上发布包均附带管理器、插件和试音曲。GitHub 自动提供的 **Source code** 归档用于开发。安装包的 SHA-256 见各版发布说明。
 
 ## 开发与许可
 

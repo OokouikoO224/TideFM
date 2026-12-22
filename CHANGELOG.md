@@ -2,6 +2,15 @@
 
 [项目首页](README.md) · [安装与回退](docs/GUIDE.md#upgrade) · [所有发布包](https://github.com/OokouikoO224/TideFM/releases)
 
+## v0.3.2 · F7 菜单键鼠修复（本地测试版）
+
+2026-12-22 · [使用和排错](docs/GUIDE.md#f7) · [实机验证清单](TESTING.md#f7)
+
+- **输入焦点**　独立 F7 面板改由前台进程接收键盘和鼠标，解决游戏也跟着响应的问题。原生暂停侧栏沿用原有方式。实际效果待实机确认。
+- **切页**　可使用下拉框选择全部七个页面，也可以用 **Ctrl + Tab** 和 **Ctrl + Shift + Tab** 前后切页。
+- **关闭**　再按一次 **F7** 即可退出整个面板，包括子页和编辑状态。录制快捷键时保留 F7 作为关闭键。
+- **升级**　用测试包里的管理器「备份并替换插件」。它会在 `plugins` 下配套安装 `gta6-custom-radio.asi` 与 `tidefm-menu-032.exe`。插件自动启动菜单程序。
+
 ## [v0.3.1](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) · 管理器与游戏菜单双语切换
 
 2026-12-22 · [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip) · [源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.1) · [与 v0.3.0 对比](https://github.com/OokouikoO224/TideFM/compare/v0.3.0...v0.3.1)

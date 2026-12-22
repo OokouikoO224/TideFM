@@ -1,5 +1,5 @@
     // Tide FM presentation. All GDI objects and window handles are owned by
-    // this UI thread. The game hands over a shared immutable, decoded cover.
+    // this UI thread. The game hands over a private copy of the decoded thumbnail.
     static constexpr COLORREF bg=RGB(11,21,28), shell=RGB(20,37,45), body=RGB(239,245,244);
     static constexpr COLORREF faded=RGB(170,192,198), mint=RGB(119,224,200), coral=RGB(255,159,111);
     HFONT regular{}, heavy{}, small{};
@@ -69,7 +69,7 @@
             (song.title.empty()?(uiZh?L"在电台轮盘中选择你的自电台":L"Choose your station on the radio wheel"):
              (uiZh?L"歌手信息暂缺":L"Unknown artist")):wide(song.artist).c_str(),faded,regular);
         words(dc,{r.right-129,11,r.right-12,39},L"TIDE  FM",mint,heavy,true);
-        words(dc,{r.right-129,38,r.right-12,63},uiZh?L"F7  /  电台设置":L"F7  /  Settings",faded,small,true);
+        words(dc,{r.right-129,38,r.right-12,63},uiZh?L"F7  关闭":L"F7  Close",faded,small,true);
     }
     void render(DRAWITEMSTRUCT& d) {
         HDC dc=d.hDC;RECT r=d.rcItem;

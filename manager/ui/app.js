@@ -59,7 +59,7 @@ function child(parent,tag,s,cls){
  if(s!==undefined)e.textContent=s;
  parent.appendChild(e);return e;
 }
-function ready(s){return s.Installed&&!s.Other&&!s.Error&&s.Settings&&Object.keys(s.Settings).length>0}
+function ready(s){return s.Installed&&s.MenuReady&&!s.Other&&!s.Error&&s.Settings&&Object.keys(s.Settings).length>0}
 function diagnostic(){
  const d=state.Diag,s=state.Settings;
  $("station").textContent=s.station_name||"Custom";
@@ -100,7 +100,10 @@ function draw(){
  $("check").hidden=!dir;$("install").hidden=!dir||!!state.Error||state.Active;
  if(!dir)return;
  $("heading").textContent=state.Error?tr("请检查启动器","Check your launcher"):state.Active?tr("请先关闭游戏","Close the game first"):state.Other?tr("检测到其他版本","Another version found"):state.Installed?tr("补齐电台文件","Restore missing files"):tr("准备好安装电台了","Ready to install");
- $("lead").textContent=state.Error||(state.Active?tr("退出所有正在运行的 Vodka，再点击重新检查。","Close all Vodka processes, then click Check again."):state.Other?tr("继续前会备份并替换现有的电台插件，保留已有音乐与配置。","Tide FM will back up and replace the existing plugin. Your music and settings will stay intact."):tr("已找到 VISE 文件。将安装 Tide FM 0.3.1 双语插件，保留现有歌曲和配置，不修改启动器或 VISE。","VISE detected. Installing the bilingual Tide FM 0.3.1 plugin will keep your music and settings intact and leave your launcher and VISE unchanged."));
+ $("lead").textContent=state.Error||(state.Active?tr("退出所有正在运行的 Vodka，再点击重新检查。","Close all Vodka processes, then click Check again."):
+  state.Other?tr("将备份并替换现有的电台插件，同时安装独立的 F7 菜单程序。已有音乐与配置会保留。","Tide FM will back up and replace the existing plugin and install a separate F7 menu program. Your music and settings will stay intact."):
+  state.Installed&&!state.MenuReady?tr("缺少 F7 菜单程序。点击「修复电台」即可补齐，原有歌曲和配置会保留。","The F7 menu program is missing. Click Repair station to restore it and keep your music and settings."):
+  tr("已找到 VISE 文件。将安装 Tide FM 0.3.2 双语插件和独立的 F7 菜单程序，保留现有歌曲和配置。","VISE detected. Tide FM 0.3.2 will install the bilingual plugin and a separate F7 menu program. Your music and settings will stay intact."));
  $("install").textContent=state.Other?tr("备份并替换插件","Back up and replace plugin"):state.Installed?tr("修复电台","Repair station"):tr("安装电台","Install station");
  $("prereq").textContent=tr("推荐 VISE 0.9.5　·　目标游戏版本 1.0.2.1","Recommended VISE 0.9.5 · Target game version 1.0.2.1");
 }
@@ -124,7 +127,7 @@ async function pick(){
 $("pick").onclick=$("change").onclick=task(pick);
 $("check").onclick=task(()=>update(true));
 $("install").onclick=task(async()=>{
- if(state.Other&&!confirm(tr("将备份当前 gta6-custom-radio.asi 并换成 Tide FM 0.3.1 双语插件。原有配置会保留。确认继续？","Back up gta6-custom-radio.asi and replace it with the bilingual Tide FM 0.3.1 plugin? Your existing configuration will be preserved.")))return;
+ if(state.Other&&!confirm(tr("将备份当前 gta6-custom-radio.asi，换成 Tide FM 0.3.2 双语插件，并安装 F7 菜单程序 tidefm-menu-032.exe。原有配置会保留。确认继续？","Back up gta6-custom-radio.asi, replace it with the bilingual Tide FM 0.3.2 plugin and install the F7 menu program tidefm-menu-032.exe? Your existing configuration will be preserved.")))return;
  await post("install"+(state.Other?"?replace=1":""));await update(true);
  result(tr("安装完成。上车选择 ","Installed. In your vehicle, select ")+(state.Settings.station_name||"Custom")+tr("。升级保留了原配置，可在电台设置里选择每首歌都显示播放卡片。",". Existing settings were preserved. Choose Every track in Station settings for the Now Playing card."));
 });
@@ -324,7 +327,8 @@ $("report").onclick=task(async()=>{
 function showSummary(){
  const s=state.Settings,d=state.Diag,yes=b=>b?tr("是","Yes"):tr("未确认","Unconfirmed");
  $("reportText").value=[
-  "Tide FM 0.3.1 · Custom Radio "+state.Version,
+  "Tide FM 0.3.2 · Custom Radio "+state.Version,
+  tr("F7 菜单程序校验通过　","F7 menu program verified　")+yes(state.MenuReady),
   tr("VISE 文件存在　","VISE files found　")+yes(state.Vise),
   tr("Vodka 进程运行　","Vodka running　")+yes(state.Active),
   tr("轮播中 / 文件预检异常　","In rotation / Failed file checks　")+tracks.filter(t=>t.On).length+" / "+tracks.filter(t=>t.On&&t.Issue).length,

@@ -50,6 +50,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             page.goto(url);page.click('#install');page.wait_for_selector('#drop')
             data=root/'plugins/gta6-custom-radio'
             assert (root/'plugins/gta6-custom-radio.asi').is_file()
+            assert (root/'plugins/tidefm-menu-032.exe').read_bytes()==(base/'manager/tidefm-menu.exe').read_bytes()
             print('PASS landing, launch path with Unicode and punctuation, installation')
             page.set_input_files("#files",[fixtures/('Drive.'+ext) for ext in ["mp3","wav","flac","ogg"]]+[fixtures/'broken.mp3'])
             until('document.getElementById("result").innerText.includes("已导入 4 首，跳过 1 首")')
@@ -146,13 +147,16 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             orig=z.read('GTA6-Custom-Radio/plugins/gta6-custom-radio.asi')
         mod=root/'plugins/gta6-custom-radio.asi'
         mod.write_bytes(orig)
+        menu=root/'plugins/tidefm-menu-032.exe'
+        menu.unlink()
         with start(root) as url:
             page.goto(url)
             page.click('#install');page.wait_for_selector('#drop')
             assert mod.read_bytes()==(base/'manager/tidefm.asi').read_bytes()
+            assert menu.read_bytes()==(base/'manager/tidefm-menu.exe').read_bytes()
             assert any(file.read_bytes()==orig for file in (saved.parent/'TideFM-backup').glob('*.asi.bak'))
             assert old==saved.read_bytes() and song.read_bytes()==before
-            print('PASS v0.2 to v0.3.1 upgrade preserving existing settings and music')
+            print('PASS v0.2 to v0.3.2 upgrade preserving existing settings and music')
         assert not errors,errors
     except Exception:
         print('DEBUG',errors,page.locator('body').inner_text()[-950:])

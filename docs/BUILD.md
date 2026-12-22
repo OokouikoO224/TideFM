@@ -2,21 +2,21 @@
 
 [项目首页](../README.md) · [测试记录](../TESTING.md) · [版本记录](../CHANGELOG.md)
 
-只想使用电台时，直接下载 [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/latest)。下面的步骤供修改源码和复现构建使用。
+已发布的版本可从 [GitHub Releases](https://github.com/OokouikoO224/TideFM/releases/latest) 下载。v0.3.2 是本地测试版，包含 F7 菜单的输入修复。请使用测试包内的 `Source/TideFM` 目录或对应源码。
 
-## v0.3.1
+## v0.3.2 测试版
 
 在 Windows x64 上准备 Python 3.10+、Go 1.27.5、CMake 3.24+、Visual Studio 的 C++ 桌面组件与 Windows SDK，以及支持 Rust 2024 edition 的工具链和 `x86_64-pc-windows-msvc` 目标。首次构建需能访问 GitHub 和 crates.io。
 
-在 Visual Studio 开发者 PowerShell 中进入仓库根目录。以下示例从独立的版本目录构建，保留当前分支和工作区。
+在 Visual Studio 开发者 PowerShell 中进入包含 `build.py` 的源码根目录，执行以下命令。
 
 ```powershell
-git worktree add --detach ../TideFM-0.3.1 v0.3.1
-Set-Location ../TideFM-0.3.1
 python build.py
 ```
 
-[prepare.py](../prepare.py) 固定上游源码、资源包和 VISE SDK 的来源及 SHA-256。[build.py](../build.py) 在构建目录应用菜单和播放卡片改动，编译并检查插件入口，测试管理器，最后生成 `dist/TideFM.exe` 和 `dist/Manual/plugins/`。安装时只需选择一种方式。
+[prepare.py](../prepare.py) 固定上游源码、资源包和 VISE SDK 的来源及 SHA-256。[build.py](../build.py) 在构建目录应用菜单和播放卡片改动，编译插件和独立 F7 菜单程序，检查插件入口并测试管理器。输出包括内嵌两项组件的 `dist/TideFM.exe` 和手动安装目录 `dist/Manual/plugins/`。安装时只需选择一种方式。
+
+菜单窗口在单独的进程中运行。按前台进程判断输入归属的启动器因此可以区分游戏与面板。手动安装时应将 `gta6-custom-radio.asi` 和 `tidefm-menu-032.exe` 配套放在同一 `plugins` 目录下。插件负责启动菜单程序。
 
 | 需要修改的部分 | 入口 |
 | --- | --- |
@@ -26,7 +26,17 @@ python build.py
 | 游戏内播放卡片 | [native/hud](../native/hud) |
 | 音频样本与解码检查 | [codec-test](../codec-test) |
 
-仅生成修改后的插件源码可运行 `python build.py --sources`，结果位于 `build/custom-radio/`。重跑时该目录会重建，请将长期修改放到对应的补丁源码中。若已从本项目源码编译出插件，可用 `python build.py --local-build <ASI路径>` 重新打包。测试命令和现有限制见 [TESTING.md](../TESTING.md)。
+仅生成修改后的插件源码可运行 `python build.py --sources`，结果位于 `build/custom-radio/`。重跑时该目录会重建，请将长期修改放到对应的补丁源码中。若已从本项目源码编译出插件与菜单程序，请将两者放在同一个目录，再用 `python build.py --local-build <ASI路径>` 重新打包。测试命令和现有限制见 [TESTING.md](../TESTING.md)。
+
+## v0.3.1
+
+从带有 [v0.3.1 标签](https://github.com/OokouikoO224/TideFM/tree/v0.3.1) 的 Git 仓库构建旧版时，可在独立目录操作。v0.3.1 的 F7 面板随插件在游戏进程内运行。
+
+```powershell
+git worktree add --detach ../TideFM-0.3.1 v0.3.1
+Set-Location ../TideFM-0.3.1
+python build.py
+```
 
 ## v0.2.0
 

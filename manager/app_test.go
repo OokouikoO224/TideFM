@@ -88,9 +88,10 @@ func TestInstallAndRepair(t *testing.T) {
 		t.Fatalf("wrong installed plugin %s", got)
 	}
 	st := readStatus(r)
-	if !st.Vise || !st.Installed || st.Other || st.Error != "" {
+	if !st.Vise || !st.Installed || !st.MenuReady || st.Other || st.Error != "" {
 		t.Fatalf("bad status %+v", st)
 	}
+	appCheckFile(t, r, menuFile, menuProgram)
 	for k, v := range map[string]string{"mode": "wheel", "game_sound": "1", "show_custom": "1", "separate_stations": "0", "station_name": "Custom"} {
 		if st.Settings[k] != v {
 			t.Errorf("setting %s = %q, want %q", k, st.Settings[k], v)
@@ -99,7 +100,13 @@ func TestInstallAndRepair(t *testing.T) {
 	extras[ini] = []byte("; user config\r\nvolume=45\r\n")
 	appWrite(t, r, ini, extras[ini])
 	appOK(t, r.Remove(dataDir+"/LICENSE.txt"))
+	appOK(t, r.Remove(menuFile))
+	if st := readStatus(r); st.MenuReady || st.Error != "" || !st.Installed || st.Other {
+		t.Fatalf("missing helper must be repairable: %+v", st)
+	}
 	appOK(t, install(r, false))
+	appCheckFile(t, r, menuFile, menuProgram)
+	appCheckFile(t, r, plugin, b)
 	if !exists(r, dataDir+"/LICENSE.txt") {
 		t.Fatal("repair failed to restore license")
 	}
@@ -115,6 +122,46 @@ func TestInstallAndRepair(t *testing.T) {
 	for name, data := range extras {
 		appCheckFile(t, r, name, data)
 	}
+}
+
+func TestMenuConflictStopsUpgrade(t *testing.T) {
+	r := appSandbox(t)
+	previous := []byte("existing radio")
+	appWrite(t, r, plugin, previous)
+	changed := bytes.Clone(menuProgram)
+	changed[0] ^= 1
+	appWrite(t, r, menuFile, changed)
+	st := readStatus(r)
+	if st.MenuReady || st.Error != menuConflict || !strings.Contains(english.text(st.Error), "Check again") {
+		t.Fatalf("modified helper not flagged: %+v", st)
+	}
+	if install(r, true) == nil {
+		t.Fatal("upgraded with an unverified helper")
+	}
+	appCheckFile(t, r, menuFile, changed)
+	appCheckFile(t, r, plugin, previous)
+	if exists(r, ini) {
+		t.Fatal("upgrade changed settings before verifying the menu")
+	}
+	appOK(t, r.Remove(menuFile))
+	appOK(t, r.Mkdir(menuFile, 0755))
+	if install(r, true) == nil {
+		t.Fatal("accepted a directory in place of the helper")
+	}
+	appCheckFile(t, r, plugin, previous)
+}
+
+func TestFailedInstallRollsBackMenu(t *testing.T) {
+	r := appSandbox(t)
+	appOK(t, r.MkdirAll(plugin, 0755))
+	if install(r, false) == nil || exists(r, menuFile) {
+		t.Fatal("failed plugin install left behind a new helper")
+	}
+	appWrite(t, r, menuFile, menuProgram)
+	if install(r, false) == nil {
+		t.Fatal("accepted a directory in place of the plugin")
+	}
+	appCheckFile(t, r, menuFile, menuProgram)
 }
 
 func TestConfigPreservesUserSettings(t *testing.T) {

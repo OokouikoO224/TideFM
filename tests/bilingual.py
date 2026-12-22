@@ -1,7 +1,7 @@
 """Check both languages against the real manager in a disposable launcher directory.
 
 Build the Linux test server first (see TESTING.md). Optional TIDE_PREVIOUS_ASI
-points to the unmodified v0.3.0 binary. No plugin or game is executed here.
+points to the unmodified v0.3.0 or v0.3.1 binary. No plugin or game is executed here.
 """
 import hashlib
 import os
@@ -16,7 +16,10 @@ from playwright.sync_api import sync_playwright, expect
 
 PROJECT = Path(__file__).resolve().parents[1]
 HAN = re.compile(r"[\u3400-\u9fff]")
-PREVIOUS_SHA = "62fc0ba34f4a8ffdda401ca7d9369e5ac92000305af265ddaf2334256160eea2"
+PREVIOUS = {
+    "62fc0ba34f4a8ffdda401ca7d9369e5ac92000305af265ddaf2334256160eea2": "v0.3.0",
+    "6c6af3c57895351645f2eadbbabe5064391fa80efebabcd5a7a05ce925724a16": "v0.3.1",
+}
 
 
 @contextmanager
@@ -66,6 +69,7 @@ def verify(browser, temp):
     prepare(root)
     data = root / "plugins/gta6-custom-radio"
     plugin = root / "plugins/gta6-custom-radio.asi"
+    menu = root / "plugins/tidefm-menu-032.exe"
     settings = data / "radio.ini"
     errors, confirms = [], []
 
@@ -93,6 +97,8 @@ def verify(browser, temp):
         expect(page.locator("#install")).to_have_text("Install station")
         page.click("#install")
         page.wait_for_selector("#drop")
+        expect(page.locator(".version")).to_have_text("v0.3.2")
+        assert menu.read_bytes() == (PROJECT / "manager/tidefm-menu.exe").read_bytes()
         expect(page.locator("#settings")).to_have_text("Station settings")
         expect(page.locator("#sample")).to_have_text("Add test track")
         for part in ["#prefs", "#artDialog", "#summary"]:
@@ -141,7 +147,7 @@ def verify(browser, temp):
         audio = page.locator("audio")
         src = audio.evaluate("el => el.currentSrc")
         assert name and src
-        snapshot = {f: f.read_bytes() for f in [plugin, settings, data / "TideFM-station.png", *list((data / "music").rglob("*.mp3"))]}
+        snapshot = {f: f.read_bytes() for f in [plugin, menu, settings, data / "TideFM-station.png", *list((data / "music").rglob("*.mp3"))]}
         switch(page, "zh-CN")
         expect(page.locator("#settings")).to_have_text("电台设置")
         expect(page.locator("#search")).to_have_value("Radio")
@@ -164,18 +170,35 @@ def verify(browser, temp):
     previous = os.environ.get("TIDE_PREVIOUS_ASI")
     if previous:
         original = Path(previous).read_bytes()
-        assert hashlib.sha256(original).hexdigest() == PREVIOUS_SHA
+        version = PREVIOUS[hashlib.sha256(original).hexdigest()]
         plugin.write_bytes(original)
+        menu.unlink()
     with server(profile, root) as url:
         page.goto(url)
         if previous:
             expect(page.locator("#install")).to_have_text("Back up and replace plugin")
             page.click("#install")
             page.wait_for_selector("#drop")
-            assert confirms and not HAN.search(confirms[-1]), confirms
+            assert confirms and menu.name in confirms[-1] and not HAN.search(confirms[-1]), confirms
             assert any(f.read_bytes() == original for f in (data / "TideFM-backup").glob("*.asi.bak"))
             assert all(path.read_bytes() == content for path, content in snapshot.items())
-            print("PASS v0.3.0 backup and upgrade preserving artwork, settings and music")
+            print(f"PASS {version} backup and upgrade preserving artwork, settings and music")
+        menu.write_bytes(b"unexpected file")
+        page.reload()
+        expect(page.locator("#lead")).to_contain_text("Could not verify")
+        expect(page.locator("#install")).to_be_hidden()
+        assert menu.read_bytes() == b"unexpected file"
+        menu.unlink()
+        page.click("#check")
+        expect(page.locator("#install")).to_have_text("Repair station")
+        expect(page.locator("#lead")).to_contain_text("F7 menu program is missing")
+        switch(page, "zh-CN")
+        expect(page.locator("#lead")).to_contain_text("缺少 F7 菜单程序")
+        switch(page, "en")
+        page.click("#install")
+        page.wait_for_selector("#drop")
+        assert all(path.read_bytes() == content for path, content in snapshot.items())
+        print("PASS modified F7 helper protected, missing helper repaired with settings and music intact")
         expect(page.locator("#settings")).to_have_text("Station settings")
         switch(page, "zh-CN")
         expect(page.locator("#settings")).to_have_text("电台设置")

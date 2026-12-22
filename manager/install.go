@@ -20,11 +20,17 @@ import (
 //go:embed upstream.zip
 var release []byte
 
+//go:embed tidefm-menu.exe
+var menuProgram []byte
+
 const zipSHA = "6fe468cde5f7fbe552edf93fdc7f360854b806df27ddb4df58964282d329ead0"
 const originalPluginSHA = "fca78779360ea39888144c0dc15765fa3ea50242b06afac4357c69f6b723ce34"
 const v030PluginSHA = "62fc0ba34f4a8ffdda401ca7d9369e5ac92000305af265ddaf2334256160eea2"
+const v031PluginSHA = "6c6af3c57895351645f2eadbbabe5064391fa80efebabcd5a7a05ce925724a16"
 const dataDir = "plugins/gta6-custom-radio"
 const plugin = dataDir + ".asi"
+const menuFile = "plugins/tidefm-menu-032.exe"
+const menuConflict = "无法验证 " + menuFile + "。请先退出游戏，将原文件移出 plugins 文件夹，再点击「重新检查」。"
 const ini = dataDir + "/radio.ini"
 const musicDir = dataDir + "/music"
 const ownDir = musicDir + "/TideFM"
@@ -187,13 +193,17 @@ func payload() (map[string][]byte, error) {
 	if hash(nativeRadio) != pluginSHA || pluginSHA == originalPluginSHA {
 		return nil, fmt.Errorf("双语播放插件校验失败")
 	}
+	if len(menuProgram) == 0 || hash(menuProgram) != menuSHA {
+		return nil, fmt.Errorf("F7 菜单程序校验失败")
+	}
 	m[plugin] = nativeRadio
+	m[menuFile] = menuProgram
 	art, err := stationPreset("sunset")
 	if err != nil {
 		return nil, err
 	}
 	m[stationArtFile] = art
-	m[dataDir+"/TIDE-FM.txt"] = []byte("Tide FM 0.3.1 (2026-12-22) | Modified build of GTA6 Custom Radio v2.0.1 by kunaiss and contributors. GPL-3.0-or-later.\r\nChanges: English and Simplified Chinese menus and help, F7 panel, artwork and now-playing card. See Source in the Tide FM archive.\r\n")
+	m[dataDir+"/TIDE-FM.txt"] = []byte("Tide FM 0.3.2 (2026-12-22) | Modified build of GTA6 Custom Radio v2.0.1 by kunaiss and contributors. GPL-3.0-or-later.\r\nChanges: English and Simplified Chinese menus and help, separate F7 menu process, artwork and now-playing card. See Source in the Tide FM archive.\r\n")
 	return m, nil
 }
 func writeNew(root *os.Root, p string, b []byte) error {
@@ -226,6 +236,7 @@ func atomicWrite(root *os.Root, p string, b []byte) error {
 type Status struct {
 	Dir, Error, Version            string
 	Vise, Installed, Other, Active bool
+	MenuReady                      bool
 	Settings                       map[string]string
 	Diag                           Diagnostic
 }
@@ -233,7 +244,9 @@ type Status struct {
 func pluginVersion(installed, current string) (string, bool) {
 	switch installed {
 	case current:
-		return "2.0.1 · Tide FM 0.3.1", false
+		return "2.0.1 · Tide FM 0.3.2", false
+	case v031PluginSHA:
+		return "2.0.1 · Tide FM 0.3.1", true
 	case v030PluginSHA:
 		return "2.0.1 · Tide FM 0.3.0", true
 	case originalPluginSHA:
@@ -243,8 +256,22 @@ func pluginVersion(installed, current string) (string, bool) {
 	}
 }
 
+// A missing helper is repairable. An unknown executable at the same path
+// must never be silently reused or overwritten, even on a plugin upgrade.
+func checkMenu(root *os.Root) (bool, string) {
+	info, err := root.Lstat(menuFile)
+	if os.IsNotExist(err) {
+		return false, ""
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() != int64(len(menuProgram)) || digest(root, menuFile) != menuSHA {
+		return false, menuConflict
+	}
+	return true, ""
+}
+
 func readStatus(root *os.Root) Status {
 	st := Status{Dir: root.Name(), Active: running(), Settings: map[string]string{}}
+	st.MenuReady, st.Error = checkMenu(root)
 	st.Vise = exists(root, "vise_core.dll") && exists(root, "xinput1_4.dll")
 	st.Installed = exists(root, plugin)
 	if st.Installed {
@@ -311,6 +338,9 @@ func install(root *os.Root, replace bool) (err error) {
 			return err
 		}
 		added = append(added, name)
+	}
+	if ready, _ := checkMenu(root); !ready {
+		return fmt.Errorf("F7 菜单程序校验失败")
 	}
 	if s.Other {
 		if err = mkdir(root, backupDir); err != nil {
