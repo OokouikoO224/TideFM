@@ -1,3 +1,7 @@
+<p align="center">
+  <strong><a href="README.md">简体中文</a></strong> &nbsp;|&nbsp; <a href="README.en.md">English</a>
+</p>
+
 <div align="center">
   <img src="manager/ui/mark.svg" width="56" height="56" alt="">
   <h1>Tide FM · 潮汐电台</h1>
