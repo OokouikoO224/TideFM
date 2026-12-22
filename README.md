@@ -7,14 +7,14 @@
   <h1>Tide FM · 潮汐电台</h1>
   <p>把自己的歌单带进 GTA VI 故事模式。从电台轮盘选中你的台名，上车就能听。</p>
   <p>
-    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip">下载 v0.3.1 · Windows x64</a></strong>
+    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.2/TideFM-0.3.2-Windows-x64.zip">下载 v0.3.2 · Windows x64</a></strong>
     &nbsp; · &nbsp; <a href="https://github.com/OokouikoO224/TideFM/releases">全部版本</a>
     &nbsp; · &nbsp; <a href="docs/GUIDE.md">使用与排错</a>
     &nbsp; · &nbsp; <a href="CHANGELOG.md">更新日志</a>
   </p>
 </div>
 
-> **v0.3.2 本地测试版**　针对 F7 菜单和游戏同时响应键鼠的问题，测试版改用独立窗口接收输入。上方下载链接仍为已发布的 v0.3.1。拿到测试包后，请用包内的 `TideFM.exe` 升级。[F7 用法与排错](docs/GUIDE.md#f7)
+> **v0.3.2** 将 F7 面板放在独立窗口中接收键鼠输入。在任意页面再按一次 F7 就能关闭面板。[F7 用法与排错](docs/GUIDE.md#f7)
 
 ![中文曲库管理器展示轮播列表、专辑封面、试听进度和同步歌词](docs/images/studio.png)
 
@@ -39,13 +39,21 @@ Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲
 
 **已经装了旧版？** 用新版管理器选择原来的启动器，点「备份并替换插件」。升级保留音乐和原设置。想在每首歌开始时看到封面，在「电台设置」选择「每首歌都显示」，勾选「显示封面」，点「保存设置」。[升级与回退指南](docs/GUIDE.md#upgrade)
 
-## v0.3.2 测试版的 F7 面板
+## v0.3.2 的 F7 面板
 
 暂停游戏，出现提示后按 <kbd>F7</kbd>。打开顶部下拉框选择「音源」「电台」等页面，或用 <kbd>Ctrl</kbd> + <kbd>Tab</kbd> 切到下一页，加按 <kbd>Shift</kbd> 切到上一页。再按一次 <kbd>F7</kbd> 即可从任意子页或编辑状态关闭面板，回到游戏。
 
 管理器会将 `tidefm-menu-032.exe` 和 `gta6-custom-radio.asi` 一起安装到 `plugins`。插件自动启动独立的前台窗口来接收键鼠，管理器可以关闭。若暂停菜单直接显示原生侧栏入口，按原来的方式操作即可。键鼠隔离仍待实机验证。
 
 如果看不到面板，可试用无边框窗口模式。若按 F7 同时切换了游戏视角，可临时关闭 Vodka 的第一人称视角后重试。
+
+## 在游戏里显示专辑封面
+
+1. 退出游戏，打开 `TideFM.exe`。在「电台设置」中把「游戏内播放卡片」选为「每首歌都显示」，勾选「显示封面」。排查时把「卡片停留秒数」设为 10，点「保存设置」。
+2. 在曲库选中一首用管理器导入的歌，点「添加封面」或「更换封面」。选择不超过 4 MB、宽高各不超过 3000 像素的 JPG 或 PNG。图片会保存在导入后的歌曲旁边，原音频文件不变。
+3. 进游戏上车播放这首歌，看「正在播放」卡片左侧。错过了可以重新打开电台轮盘，卡片会再次出现。轮盘上的电台图标仍显示台标。独立 F7 面板顶部也能显示当前曲目的缩略图。
+
+音频可以没有内嵌图片。只有歌名、歌手和专辑名时，插件无法根据文字自动补图。管理器能直接预览常见 MP3 和 FLAC 内嵌图，游戏则依赖 Windows 提供缩略图。若网页有图、游戏里只有台标，上面的单曲配图会优先于内嵌图。[排查专辑封面](docs/GUIDE.md#album-art)
 
 ## 给电台换个样子
 
@@ -77,6 +85,7 @@ Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲
 
 | 版本 | 适用场景 | Windows x64 安装包 |
 | --- | --- | --- |
+| [v0.3.2](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.2) | F7 独立窗口、下拉菜单与 Ctrl + Tab 切页 | [下载 ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.2/TideFM-0.3.2-Windows-x64.zip) |
 | [v0.3.1](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) | 管理器、F7 和原生设置菜单支持中英文切换，各自记住语言 | [下载 ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip) |
 | [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | 中文游戏菜单、播放卡片、台名与台标自定义 | [下载 ZIP · 17.01 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) |
 | [v0.2.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.2.0) | 中文曲库管理器搭配英文游戏插件，供旧版回退与对照 | [下载 ZIP · 14.79 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.2.0/TideFM-0.2.0-Windows-x64.zip) |
@@ -85,7 +94,7 @@ Tide FM 是一款非官方单机自电台模组。用管理器整理本地歌曲
 
 ## 开发与许可
 
-- [从源码构建](docs/BUILD.md) · [测试记录](TESTING.md) · [对比 v0.3.0 与 v0.3.1](https://github.com/OokouikoO224/TideFM/compare/v0.3.0...v0.3.1)
+- [从源码构建](docs/BUILD.md) · [测试记录](TESTING.md) · [对比 v0.3.1 与 v0.3.2](https://github.com/OokouikoO224/TideFM/compare/v0.3.1...v0.3.2)
 - **数据和联网**　导入会将音乐复制到启动器所在盘。游戏内歌词默认关闭。开启后若没有匹配的本地歌词，播放组件可能向 LRCLIB 查询歌名、歌手和时长。诊断摘要由用户自行复制。
 - **项目来源**　基于 [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66)，感谢 kunaiss、Switchbladd 和上游贡献者。Tide FM 的改动包括双语管理器、菜单本地化、播放卡片与电台封面。
 - **许可**　Tide FM 和上游电台代码使用 [GPL-3.0-or-later](LICENSE.txt)。[Go](LICENSE-Go.txt)、Rust、Barlow、MinHook 等组件保留各自许可。安装包不提供游戏、启动器、VISE 或商业曲库。

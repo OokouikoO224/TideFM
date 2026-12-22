@@ -2,9 +2,9 @@
 
 [项目首页](../README.md) · [测试记录](../TESTING.md) · [版本记录](../CHANGELOG.md)
 
-已发布的版本可从 [GitHub Releases](https://github.com/OokouikoO224/TideFM/releases/latest) 下载。v0.3.2 是本地测试版，包含 F7 菜单的输入修复。请使用测试包内的 `Source/TideFM` 目录或对应源码。
+从 [v0.3.2 发布页](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.2) 下载 Windows 安装包。构建时使用包内的 `Source/TideFM` 或仓库的 [v0.3.2 源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.2)。
 
-## v0.3.2 测试版
+## v0.3.2
 
 在 Windows x64 上准备 Python 3.10+、Go 1.27.5、CMake 3.24+、Visual Studio 的 C++ 桌面组件与 Windows SDK，以及支持 Rust 2024 edition 的工具链和 `x86_64-pc-windows-msvc` 目标。首次构建需能访问 GitHub 和 crates.io。
 
