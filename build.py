@@ -8,7 +8,7 @@ BUILD=BASE/'build'
 MAN=BASE/'manager'
 DIST=BASE/'dist'
 APP=BUILD/'custom-radio'
-VERSION='0.3.2'
+VERSION='0.3.3'
 def run(*cmd, cwd=BASE, **kw):
     sp.run([str(x) for x in cmd],cwd=cwd,check=True,**kw)
 

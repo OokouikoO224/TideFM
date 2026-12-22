@@ -5,9 +5,6 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"fmt"
-	"image"
-	_ "image/jpeg"
-	_ "image/png"
 	"io"
 	"io/fs"
 	"math"
@@ -29,11 +26,11 @@ const songLimit = 512 << 20
 
 type Track struct {
 	AudioInfo
-	ID, File, Issue, Cover   string
-	On, Owned, LRC, Embedded bool
-	Size                     int64
-	Time                     int64
-	rel                      string
+	ID, File, Issue, Cover, CoverSource, Provider string
+	On, Owned, LRC, Embedded                      bool
+	Size                                          int64
+	Time                                          int64
+	rel                                           string
 }
 
 var idPattern = regexp.MustCompile("^[0-9a-f]{32}$")
@@ -48,14 +45,6 @@ func allowed(s string) bool {
 }
 func safeSong(s string) bool {
 	return allowed(s) && filepath.IsLocal(s) && filepath.Base(s) == s && utf8.ValidString(s) && !strings.ContainsAny(s, "\\/:*?\"<>|") && strings.IndexFunc(s, unicode.IsControl) < 0 && len(s) <= 245 && strings.TrimSpace(s) == s
-}
-func findArt(root *os.Root, folder string) string {
-	for _, name := range []string{"cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.png", "front.jpg", "front.png"} {
-		if exists(root, folder+"/"+name) {
-			return name
-		}
-	}
-	return ""
 }
 func listTracks(root *os.Root) ([]Track, error) {
 	out := []Track{}
@@ -85,7 +74,7 @@ func listTracks(root *os.Root) ([]Track, error) {
 			}
 			t := Track{ID: hash([]byte(p))[:32], File: d.Name(), On: top == musicDir, Size: st.Size(), Time: st.ModTime().UnixMilli(), rel: p}
 			sub := path.Dir(p)
-			t.Owned = (path.Dir(sub) == ownDir || path.Dir(sub) == parked) && idPattern.MatchString(path.Base(sub)) && exists(root, sub+"/tidefm.track")
+			t.Owned = (path.Dir(sub) == ownDir || path.Dir(sub) == parked) && idPattern.MatchString(path.Base(sub)) && hasTrackMarker(root, sub)
 			if t.Owned {
 				t.ID = path.Base(sub)
 			}
@@ -96,7 +85,8 @@ func listTracks(root *os.Root) ([]Track, error) {
 			if strings.TrimSpace(t.Title) == "" {
 				t.Title = strings.TrimSuffix(t.File, filepath.Ext(t.File))
 			}
-			t.Cover = findArt(root, sub)
+			art := currentCover(root, t)
+			t.Cover, t.CoverSource, t.Provider = art.name, art.source, art.provider
 			t.Embedded = hasAlbum(root, t)
 			t.LRC = exists(root, sub+"/tidefm.lrc") && t.Owned
 			out = append(out, t)
@@ -146,7 +136,8 @@ func putSong(root *os.Root, name string, body io.Reader) (string, error) {
 	if n > songLimit {
 		return "", fmt.Errorf("单曲超过 512 MB 上限")
 	}
-	if _, e := probeAudio(filepath.Join(root.Name(), tmp)); e != nil {
+	info, e := probeAudio(filepath.Join(root.Name(), tmp))
+	if e != nil {
 		return "", e
 	}
 	id := fmt.Sprintf("%x", h.Sum(nil))[:32]
@@ -160,7 +151,7 @@ func putSong(root *os.Root, name string, body io.Reader) (string, error) {
 	if e = root.Mkdir(dest, 0755); e != nil {
 		return "", e
 	}
-	if e = writeNew(root, dest+"/tidefm.track", []byte("Tide FM 0.2\n")); e != nil {
+	if e = writeNew(root, dest+"/tidefm.track", []byte(trackMarker)); e != nil {
 		root.Remove(dest)
 		return "", e
 	}
@@ -169,10 +160,15 @@ func putSong(root *os.Root, name string, body io.Reader) (string, error) {
 		root.Remove(dest)
 		return "", e
 	}
+	// The game can use a sidecar even when Windows has no tag provider.
+	// Art is optional: a corrupt image must never discard a playable song.
+	if info.Format == "MP3" || info.Format == "FLAC" {
+		_, _ = fillLocalCover(root, Track{AudioInfo: info, ID: id, File: name, Owned: true, On: true, rel: dest + "/" + name})
+	}
 	return id, nil
 }
 func toggleTrack(root *os.Root, t Track) error {
-	if !t.Owned || !idPattern.MatchString(t.ID) {
+	if !currentTrack(root, t) {
 		return fmt.Errorf("仅能移动由本工具导入的曲目")
 	}
 	to := parked
@@ -193,7 +189,10 @@ func toggleTrack(root *os.Root, t Track) error {
 	}
 	for _, d := range files {
 		switch d.Name() {
-		case t.File, "tidefm.track", "tidefm.lrc", "cover.png", "cover.jpg":
+		case t.File, "tidefm.track", "tidefm.lrc", "cover.png", "cover.jpg", coverMarker:
+			if !d.Type().IsRegular() {
+				return fmt.Errorf("歌曲文件夹包含链接或目录，请手动整理")
+			}
 		default:
 			return fmt.Errorf("歌曲文件夹包含额外文件，请手动整理")
 		}
@@ -256,36 +255,10 @@ func attachment(root *os.Root, t Track, kind string, r io.Reader) error {
 	if kind != "cover" {
 		return fmt.Errorf("未知附件")
 	}
-	b, e := io.ReadAll(io.LimitReader(r, (4<<20)+1))
+	b, e := io.ReadAll(io.LimitReader(r, stationArtLimit+1))
 	if e != nil {
 		return e
 	}
-	cfg, f, e := image.DecodeConfig(bytes.NewReader(b))
-	if e != nil || cfg.Width > 3000 || cfg.Height > 3000 || len(b) > 4<<20 || (f != "png" && f != "jpeg") {
-		return fmt.Errorf("只接受不超过 4 MB、3000 × 3000 的 JPG 或 PNG")
-	}
-	if _, _, e = image.Decode(bytes.NewReader(b)); e != nil {
-		return fmt.Errorf("图片文件损坏")
-	}
-	name := "cover.png"
-	if f == "jpeg" {
-		name = "cover.jpg"
-	}
-	if t.Cover != "" && t.Cover != name {
-		return fmt.Errorf("已有不同格式的封面，请选择同格式替换")
-	}
-	file := folder + "/" + name
-	if exists(root, file) {
-		old, e := root.ReadFile(file)
-		if e != nil {
-			return e
-		}
-		if e = mkdir(root, backupDir); e != nil {
-			return e
-		}
-		if e = writeNew(root, backupDir+"/"+stamp()+"_"+name, old); e != nil {
-			return e
-		}
-	}
-	return atomicWrite(root, file, b)
+	_, e = storeCover(root, t, "manual", b, "")
+	return e
 }

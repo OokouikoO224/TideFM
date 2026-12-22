@@ -52,6 +52,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert (root/'plugins/gta6-custom-radio.asi').is_file()
             assert (root/'plugins/tidefm-menu-032.exe').read_bytes()==(base/'manager/tidefm-menu.exe').read_bytes()
             print('PASS landing, launch path with Unicode and punctuation, installation')
+            page.uncheck("#onlineCovers")
             page.set_input_files("#files",[fixtures/('Drive.'+ext) for ext in ["mp3","wav","flac","ogg"]]+[fixtures/'broken.mp3'])
             until('document.getElementById("result").innerText.includes("已导入 4 首，跳过 1 首")')
             assert page.locator('.row').count()==4
@@ -156,7 +157,7 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert menu.read_bytes()==(base/'manager/tidefm-menu.exe').read_bytes()
             assert any(file.read_bytes()==orig for file in (saved.parent/'TideFM-backup').glob('*.asi.bak'))
             assert old==saved.read_bytes() and song.read_bytes()==before
-            print('PASS v0.2 to v0.3.2 upgrade preserving existing settings and music')
+            print('PASS v0.2 to v0.3.3 upgrade preserving existing settings and music')
         assert not errors,errors
     except Exception:
         print('DEBUG',errors,page.locator('body').inner_text()[-950:])

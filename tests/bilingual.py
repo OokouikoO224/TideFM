@@ -97,7 +97,7 @@ def verify(browser, temp):
         expect(page.locator("#install")).to_have_text("Install station")
         page.click("#install")
         page.wait_for_selector("#drop")
-        expect(page.locator(".version")).to_have_text("v0.3.2")
+        expect(page.locator(".version")).to_have_text("v0.3.3")
         assert menu.read_bytes() == (PROJECT / "manager/tidefm-menu.exe").read_bytes()
         expect(page.locator("#settings")).to_have_text("Station settings")
         expect(page.locator("#sample")).to_have_text("Add test track")

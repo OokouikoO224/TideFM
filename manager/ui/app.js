@@ -35,16 +35,16 @@ function task(fn){
   }
  };
 }
-async function request(url,body){
+async function request(url,body,signal){
  const requestedLanguage=language;
- let opt={cache:"no-store",headers:languageHeader()};
+ let opt={cache:"no-store",headers:languageHeader(),signal};
  if(body!==undefined){
   const path=btoa(String.fromCharCode(...new TextEncoder().encode(state.Dir||"")));
   opt={...opt,method:"POST",headers:{...opt.headers,"X-Tide":"manager","X-Runner":path},body};
  }
  let res;
  try{res=await fetch(url,opt)}
- catch{throw Error(tr("无法连接本机管理器。请重新打开 TideFM.exe，并使用新打开的页面。","Cannot reach the manager. Reopen TideFM.exe and use the new browser tab."))}
+ catch(e){if(signal?.aborted)throw e;throw Error(tr("无法连接本机管理器。请重新打开 TideFM.exe，并使用新打开的页面。","Cannot reach the manager. Reopen TideFM.exe and use the new browser tab."))}
  if(!(res.headers.get("content-type")||"").includes("application/json"))throw Error(tr("会话已结束。请重新打开 TideFM.exe。","This session has ended. Reopen TideFM.exe."));
  const data=await res.json();
  // An in-flight read may finish after a switch. Reissue reads only, never writes.
@@ -103,7 +103,7 @@ function draw(){
  $("lead").textContent=state.Error||(state.Active?tr("退出所有正在运行的 Vodka，再点击重新检查。","Close all Vodka processes, then click Check again."):
   state.Other?tr("将备份并替换现有的电台插件，同时安装独立的 F7 菜单程序。已有音乐与配置会保留。","Tide FM will back up and replace the existing plugin and install a separate F7 menu program. Your music and settings will stay intact."):
   state.Installed&&!state.MenuReady?tr("缺少 F7 菜单程序。点击「修复电台」即可补齐，原有歌曲和配置会保留。","The F7 menu program is missing. Click Repair station to restore it and keep your music and settings."):
-  tr("已找到 VISE 文件。将安装 Tide FM 0.3.2 双语插件和独立的 F7 菜单程序，保留现有歌曲和配置。","VISE detected. Tide FM 0.3.2 will install the bilingual plugin and a separate F7 menu program. Your music and settings will stay intact."));
+  tr("已找到 VISE 文件。Tide FM 0.3.3 会安装双语插件和独立的 F7 菜单程序，保留现有歌曲和配置。","VISE detected. Tide FM 0.3.3 will install the bilingual plugin and a separate F7 menu program. Your music and settings will stay intact."));
  $("install").textContent=state.Other?tr("备份并替换插件","Back up and replace plugin"):state.Installed?tr("修复电台","Repair station"):tr("安装电台","Install station");
  $("prereq").textContent=tr("推荐 VISE 0.9.5　·　目标游戏版本 1.0.2.1","Recommended VISE 0.9.5 · Target game version 1.0.2.1");
 }
@@ -112,7 +112,7 @@ async function update(full=false){
  if(state.Dir&&state.Dir!==s.Dir&&!full){location.reload();return}
  const changed=ready(s)!==ready(state)||state.Dir!==s.Dir;
  state=s;
- if(changed){stop();tracks=[];activeTab=true;$("search").value="";result("")}
+ if(changed){resetCoverJob();stop();tracks=[];activeTab=true;$("search").value="";result("")}
  if(ready(state)&&(full||changed)){await scan();await refreshStationArt()}
  draw();
 }
@@ -127,7 +127,7 @@ async function pick(){
 $("pick").onclick=$("change").onclick=task(pick);
 $("check").onclick=task(()=>update(true));
 $("install").onclick=task(async()=>{
- if(state.Other&&!confirm(tr("将备份当前 gta6-custom-radio.asi，换成 Tide FM 0.3.2 双语插件，并安装 F7 菜单程序 tidefm-menu-032.exe。原有配置会保留。确认继续？","Back up gta6-custom-radio.asi, replace it with the bilingual Tide FM 0.3.2 plugin and install the F7 menu program tidefm-menu-032.exe? Your existing configuration will be preserved.")))return;
+ if(state.Other&&!confirm(tr("将备份当前 gta6-custom-radio.asi，换成本版附带的双语插件，并安装 F7 菜单程序 tidefm-menu-032.exe。原有配置会保留。确认继续？","Back up gta6-custom-radio.asi, replace it with the bundled bilingual plugin and install the F7 menu program tidefm-menu-032.exe? Your existing configuration will be preserved.")))return;
  await post("install"+(state.Other?"?replace=1":""));await update(true);
  result(tr("安装完成。上车选择 ","Installed. In your vehicle, select ")+(state.Settings.station_name||"Custom")+tr("。升级保留了原配置，可在电台设置里选择每首歌都显示播放卡片。",". Existing settings were preserved. Choose Every track in Station settings for the Now Playing card."));
 });
@@ -139,7 +139,7 @@ $("open").onclick=task(()=>post("open"));
 $("refresh").onclick=task(()=>update());
 $("scan").onclick=task(async()=>{await update(true);result(tr("已重新扫描音乐目录。","Music folder rescanned."))});
 $("exit").onclick=task(async()=>{
- stop();await post("exit");quitting=true;
+ resetCoverJob();stop();await post("exit");quitting=true;
  const main=document.querySelector("main");main.replaceChildren();
  child(main,"h2",tr("已退出本机管理器","Manager closed")).style.marginTop="60px";
  child(main,"p",tr("可以关闭此页面。游戏里的电台会独立运行。","You can close this tab. The in-game radio runs independently."));
@@ -153,6 +153,7 @@ function fmt(s){
  return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 }
 function render(){
+ updateCoverButton();
  const box=$("tracks");box.replaceChildren();
  const active=tracks.filter(t=>t.On),inactive=tracks.length-active.length;
  $("total").textContent=trackCount(active.length)+" · "+fmt(active.reduce((a,t)=>a+t.Seconds,0));
@@ -177,7 +178,12 @@ function render(){
   play.onclick=()=>choose(t,true).catch(fail);
   const name=child(row,"button",undefined,"select");name.title=t.File;
   child(name,"strong",t.Title||t.File);
-  child(name,"small",t.Issue||[t.Artist,t.Format,t.LRC?"LRC":"",t.Cover?tr("封面","Cover"):t.Embedded?tr("内嵌封面","Embedded art"):"",!t.Owned?tr("手动添加","Manual import"):""].filter(Boolean).join(" · "),t.Issue?"bad":"");
+  if(t.Issue)child(name,"small",t.Issue,"bad");
+  else{
+   const info=child(name,"small",undefined,"trackInfo");
+   child(info,"span",[t.Artist,t.Format,t.LRC?"LRC":"",!t.Owned?tr("手动添加","Manual import"):""].filter(Boolean).join(" · "));
+   paintCoverSource(child(info,"span",undefined,"coverSource"),t);
+  }
   name.onclick=()=>choose(t,false).catch(fail);
   child(row,"span",t.Issue?"—":fmt(t.Seconds),"duration");
   if(t.Owned){
@@ -198,6 +204,7 @@ async function scan(target){
  render();diagnostic();
 }
 function previewLabels(){
+ paintCoverSource($("previewSource"),selected);
  if(!selected){
   $("song").textContent=tr("选择一首歌开始试听","Select a track to preview");
   $("artist").textContent=tr("试听和游戏内播放相互独立。","Preview audio is separate from in-game playback.");
@@ -259,18 +266,20 @@ $("drop").onclick=$("add").onclick=()=>{if(!busy)$("files").click()};
 const upload=task(async files=>{
  const items=Array.from(files);
  if(!items.length)return;
- let count=0,skipped=[],firstId;
+ const imported=[],skipped=[];
  for(const [i,file] of items.entries()){
   result(tr("正在导入 ","Importing ")+(i+1)+" / "+items.length+"　"+file.name);
   try{
    if(!/\.(mp3|flac|wav|ogg)$/i.test(file.name))throw Error(tr("不支持此文件类型","Unsupported file type"));
    if(file.size>512*1024*1024)throw Error(tr("单曲超过 512 MB","Track exceeds 512 MB"));
-   const r=await post("upload?name="+encodeURIComponent(file.name),file);count++;firstId??=r.id;
+   const r=await post("upload?name="+encodeURIComponent(file.name),file);imported.push(r.id);
   }catch(e){skipped.push(file.name+"　"+e.message)}
  }
- if(count){activeTab=true;$("search").value=""}
- await scan(selected?.ID||firstId);
+ const count=imported.length;
+ if(count&&!selected){activeTab=true;$("search").value=""}
+ await scan(selected?.ID||imported[0]);
  result(tr("已导入 ","Imported ")+trackCount(count)+(skipped.length?tr("，跳过 ",", skipped ")+trackCount(skipped.length)+"\n"+skipped.join("\n"):tr("。上车选择 ",". In your vehicle, select ")+(state.Settings.station_name||"Custom")+tr(" 即可收听。",".")),!!skipped.length);
+ if(count)queueCovers(imported);
 });
 $("files").onchange=ev=>{const items=[...ev.target.files];ev.target.value="";upload(items)};
 for(const name of ["dragover","drop"])window.addEventListener(name,e=>e.preventDefault());
@@ -327,7 +336,7 @@ $("report").onclick=task(async()=>{
 function showSummary(){
  const s=state.Settings,d=state.Diag,yes=b=>b?tr("是","Yes"):tr("未确认","Unconfirmed");
  $("reportText").value=[
-  "Tide FM 0.3.2 · Custom Radio "+state.Version,
+  "Tide FM 0.3.3 · Custom Radio "+state.Version,
   tr("F7 菜单程序校验通过　","F7 menu program verified　")+yes(state.MenuReady),
   tr("VISE 文件存在　","VISE files found　")+yes(state.Vise),
   tr("Vodka 进程运行　","Vodka running　")+yes(state.Active),
@@ -413,6 +422,8 @@ $("saveStation").onclick=task(async()=>{
 // unsaved settings and current tab intact, even in a nested modal.
 function relabel(){
  localizeLabels();
+ renderCoverSources();
+ paintCoverJob();
  for(const id of ["configError","artError","error"])msg(id,"");
  if(!busy)result("");
  previewLabels();
@@ -469,6 +480,7 @@ async function startManager(){
  }catch(e){fail(e)}
  localizeLabels();
  previewLabels();
+ await initCoverTools();
  try{await update(true)}
  catch(e){draw();fail(e)}
  finally{document.body.classList.remove("booting")}

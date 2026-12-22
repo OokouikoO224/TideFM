@@ -16,12 +16,14 @@ import (
 type AudioInfo struct {
 	Title    string
 	Artist   string
+	Album    string
 	Seconds  float64
 	Channels int
 	Format   string
 }
 
-const probeMaxTag = 2 << 20
+// Allow a 4 MiB image ahead of text tags, including base64 in Vorbis comments.
+const probeMaxTag = 8 << 20
 
 var probeBad = errors.New("音频头、数据长度或编码异常，请重新导出歌曲")
 var probeBE = binary.BigEndian
@@ -100,6 +102,10 @@ func probeText(b []byte) string {
 }
 func probeTags(a *AudioInfo, k, v string) {
 	switch strings.ToUpper(k) {
+	case "ALBUM", "IPRD", "TALB", "TAL":
+		if a.Album == "" {
+			a.Album = strings.TrimSpace(v)
+		}
 	case "ARTIST", "IART", "TPE1", "TP1":
 		if a.Artist == "" {
 			a.Artist = v
@@ -483,6 +489,7 @@ func (r probeFile) mp3(a *AudioInfo) error {
 		end -= 128
 		probeTags(a, "Title", probeText(tail[3:33]))
 		probeTags(a, "Artist", probeText(tail[33:63]))
+		probeTags(a, "Album", probeText(tail[63:93]))
 	}
 	b := r.read(off, int(min(end-off, 65536)))
 	for i := 0; i < len(b)-4; i++ {
@@ -592,7 +599,7 @@ func (r probeFile) ogg(a *AudioInfo) error {
 	var serial, rate uint32
 	var packet []byte
 	packets := 0
-	for page := 0; page < 128 && pos < probeMaxTag && packets < 4; page++ {
+	for page := 0; page < 256 && pos < probeMaxTag && packets < 4; page++ {
 		h := r.read(pos, 27)
 		if h == nil || string(h[:5]) != "OggS\x00" {
 			return probeBad

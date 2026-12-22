@@ -100,7 +100,7 @@ func TestEmbeddedAlbumAPI(t *testing.T) {
 	api.json(t, "POST", "upload?name=Song.mp3", mp3, &upload)
 	var tracks []Track
 	api.json(t, "GET", "tracks", nil, &tracks)
-	if len(tracks) != 1 || !tracks[0].Embedded || tracks[0].Cover != "" {
+	if len(tracks) != 1 || !tracks[0].Embedded || tracks[0].Cover != "cover.png" || tracks[0].CoverSource != "embedded" {
 		t.Fatal("embedded art not detected")
 	}
 	api.send(t, api.request("GET", "album?id=..%2Fvodka.exe", nil), 404)

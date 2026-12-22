@@ -7,14 +7,14 @@
   <h1>Tide FM</h1>
   <p>Bring your own playlist to GTA VI Story Mode. Pick your station on the radio wheel and listen as you drive.</p>
   <p>
-    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.2/TideFM-0.3.2-Windows-x64.zip">Download v0.3.2 · Windows x64</a></strong>
+    <strong><a href="https://github.com/OokouikoO224/TideFM/releases/download/v0.3.3/TideFM-0.3.3-Windows-x64.zip">Download v0.3.3 · Windows x64</a></strong>
     &nbsp; · &nbsp; <a href="https://github.com/OokouikoO224/TideFM/releases">All releases</a>
     &nbsp; · &nbsp; <a href="docs/GUIDE.md">User guide &amp; troubleshooting</a>
     &nbsp; · &nbsp; <a href="CHANGELOG.md">Changelog</a>
   </p>
 </div>
 
-> **v0.3.2** brings a separate F7 window for keyboard and mouse input. Press F7 again to close it from any page. [F7 troubleshooting in Chinese](docs/GUIDE.md#f7)
+> **v0.3.3** extracts embedded art and fills missing covers from four selectable sources. For an existing library, click **Fill missing covers**. The game plugin and F7 window are unchanged from v0.3.2. [F7 troubleshooting in Chinese](docs/GUIDE.md#f7)
 
 ![The music manager showing the playlist, album art, playback controls and synced lyrics](docs/images/studio.en.png)
 
@@ -33,7 +33,7 @@ The manager and the game remember their choices separately. The game initially f
 >
 > You'll need Windows x64, [Vodka](https://github.com/skuza-oss/vodka) and the standalone version of [VISE](https://github.com/letilav0/VISE). Tide FM targets GTA VI 1.0.2.1 and VISE 0.9.5. The integrated `script-host` is currently unsupported.
 >
-> v0.3.2 has passed build checks, audio preview tests and a simulated upgrade. In-car audio, Chinese font rendering and keyboard focus still need testing in the game. [See test coverage](TESTING.md)
+> v0.3.3 has passed build checks, audio preview tests and a simulated upgrade. A player confirmed album artwork in the game with the preview build. In-car audio, Chinese font rendering and keyboard focus still need testing in the game. [See test coverage](TESTING.md)
 
 ## Play your first track
 
@@ -41,9 +41,9 @@ The manager and the game remember their choices separately. The game initially f
 2. **Add some music.** Click **Add test track** or drag unencrypted MP3, FLAC, PCM WAV or OGG Vorbis files into the library. Each track can be up to 512 MB. Stop the browser preview before launching the game.
 3. **Tune in.** Enter Story Mode, get into a vehicle and open the radio wheel. Choose **Custom** or your station name. If you have multiple sources, keep the wheel open and press <kbd>Page Down</kbd> to switch to **Local Music**.
 
-**Upgrading from an earlier version?** Open the new manager, select the same launcher and click **Back up and replace plugin**. Your music and settings carry over. To show artwork at the start of each track, open **Station settings**, choose **Every track**, check **Show artwork** and click **Save settings**. [Upgrade and rollback guide](docs/GUIDE.md#upgrade)
+**Already using v0.3.2?** Close the game and the old manager. Start the new `TideFM.exe` and select the same launcher. Your plugin and library are ready to use. For older versions, choose **Back up and replace plugin** when prompted. [Upgrade and rollback guide](docs/GUIDE.md#upgrade)
 
-## Using the F7 panel in v0.3.2
+## Using the F7 panel
 
 Pause the game and press <kbd>F7</kbd> when prompted. Pick **Sources**, **Stations** or another tab from the dropdown. You can also press <kbd>Ctrl</kbd> + <kbd>Tab</kbd> for the next tab or add <kbd>Shift</kbd> for the previous one. Press <kbd>F7</kbd> again to close the panel and return to the game, even in a submenu or while editing.
 
@@ -53,18 +53,20 @@ If the panel stays hidden, try borderless windowed mode. If F7 also switches the
 
 ## Show album art in the game
 
-1. Quit the game and open `TideFM.exe`. In **Station settings**, set **Now Playing card** to **Every track**, enable **Show artwork** and set **Display time (seconds)** to 10 for testing. Click **Save settings**.
-2. Select a track you imported in the manager. Click **Add cover** or **Replace cover** and choose a JPG or PNG up to 4 MB and 3,000 × 3,000 pixels. The manager saves the picture alongside its copy of the track. The original audio file stays unchanged.
-3. Play the track in your car. Look at the left side of the Now Playing card. Open the radio wheel again to recall the card. The wheel keeps the station logo. The standalone F7 panel also shows a thumbnail while a track is active.
+1. Quit the game and open the v0.3.3 manager. New imports get artwork automatically. For an existing library, click **Fill missing covers**. You can cancel the scan at any time. Each track shows the source of its artwork.
+2. The order is **manual cover → embedded art → online art → station logo**. The manager extracts common JPG and PNG pictures from MP3 and FLAC files. It preserves manual covers. To correct a match, select the track and click **Replace cover**. Choose a JPG or PNG up to 4 MB and 3,000 × 3,000 pixels.
+3. In **Station settings**, set **Now Playing card** to **Every track**, enable **Show artwork** and click **Save settings**. Restart the game and play that track in a car. Look at the left of the card or the thumbnail in the standalone F7 panel. The radio wheel keeps the station logo.
 
-An embedded picture is optional. Title, artist and album text alone cannot supply an image. The manager can preview common MP3 and FLAC pictures directly. The game asks Windows for embedded artwork, so a picture visible in the manager can still be missing in the game. Adding a cover in the manager takes priority over embedded artwork. [More troubleshooting in Chinese](docs/GUIDE.md#album-art)
+**Search sources** starts with Deezer, followed by NetEase Cloud Music, TheAudioDB and MusicBrainz with Cover Art Archive. Expand the list to choose sources. Click **Move up** to change priority. If a service is unavailable, a match is uncertain or the image is invalid, the manager tries the next source. It stops at the first reliable cover. Reordering keeps existing pictures.
+
+**Look up missing covers online** is on by default. Searches run on import or bulk fill for managed tracks missing artwork. Each queried source receives only the artist, title and version as search terms. These may come from the filename. Album and duration checks happen locally. Audio and full paths stay on your computer. Turn off lookup to use local extraction only. [More troubleshooting in Chinese](docs/GUIDE.md#album-art)
 
 ## Make the station yours
 
 | What you want to do | How to do it |
 | --- | --- |
 | Change the name and logo | Edit the name in **Station settings**. Open **Presets and custom artwork**, choose a preset or upload a JPG or PNG, then click **Save artwork**. Save the station name separately with **Save settings**. |
-| See what's playing | The Now Playing card reads the title and artist from the track's tags. It uses the cover you added to the track, then falls back to embedded album art or the station logo. Open the radio wheel to see the card again. |
+| See what's playing | The Now Playing card reads the title and artist from the track's tags. It shows the track cover when available and falls back to the station logo. Open the radio wheel to see the card again. |
 | Manage the playlist and lyrics | Search by title or artist. You can remove a song from rotation and add it back later. Select a track to attach a cover or a synced LRC lyrics file. |
 | Adjust in-game settings | Look for **Tide FM Settings** in the pause menu. If you see the <kbd>F7</kbd> prompt, press it to open the standalone panel. The available menu depends on your setup. |
 
@@ -89,6 +91,7 @@ Custom images can be up to 4 MB and 3,000 pixels on the longest side. The manage
 
 | Version | What's included | Windows x64 |
 | --- | --- | --- |
+| [v0.3.3](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.3) | Embedded art, four search sources and one-click cover lookup | [Download ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.3/TideFM-0.3.3-Windows-x64.zip) |
 | [v0.3.2](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.2) | F7 input isolation, dropdown navigation and Ctrl + Tab shortcuts | [Download ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.2/TideFM-0.3.2-Windows-x64.zip) |
 | [v0.3.1](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.1) | English and Simplified Chinese for the manager and in-game settings, with separate language preferences | [Download ZIP](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.1/TideFM-0.3.1-Windows-x64.zip) |
 | [v0.3.0](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.0) | Chinese in-game settings, Now Playing card, custom station name and artwork | [Download ZIP · 17.01 MB](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.0/TideFM-0.3.0-Windows-x64.zip) |
@@ -100,7 +103,7 @@ Each Windows package includes the manager, plugin and a test track. GitHub's **S
 
 The detailed guides, changelog and test notes are in Simplified Chinese.
 
-- [Build from source](docs/BUILD.md) · [Test results](TESTING.md) · [Compare v0.3.1 and v0.3.2](https://github.com/OokouikoO224/TideFM/compare/v0.3.1...v0.3.2)
-- **Storage and network access** — Importing copies music to the drive that holds your launcher. In-game lyrics are off by default. If you enable them and no local lyrics match, the plugin may send the track title, artist and duration to LRCLIB. You decide whether to copy and share a diagnostic summary.
+- [Build from source](docs/BUILD.md) · [Test results](TESTING.md) · [Compare v0.3.2 and v0.3.3](https://github.com/OokouikoO224/TideFM/compare/v0.3.2...v0.3.3)
+- **Storage and network access** — Importing copies music to the drive that holds your launcher. You can disable online cover lookup or turn off individual sources in the library. In-game lyrics are off by default. If you enable them and no local lyrics match, the plugin may send the track title, artist and duration to LRCLIB. You decide whether to copy and share a diagnostic summary.
 - **Credits** — Tide FM builds on [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66) by kunaiss, Switchbladd and the upstream contributors. Tide FM adds a bilingual music manager, localized menus, a Now Playing card and station artwork.
 - **Licensing** — Tide FM and the upstream radio code use [GPL-3.0-or-later](LICENSE.txt). [Go](LICENSE-Go.txt), Rust, Barlow, MinHook and other components retain their own licenses. The downloads do not include the game, launcher, VISE or a commercial music library.

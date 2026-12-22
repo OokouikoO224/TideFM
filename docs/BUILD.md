@@ -2,9 +2,9 @@
 
 [项目首页](../README.md) · [测试记录](../TESTING.md) · [版本记录](../CHANGELOG.md)
 
-从 [v0.3.2 发布页](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.2) 下载 Windows 安装包。构建时使用包内的 `Source/TideFM` 或仓库的 [v0.3.2 源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.2)。
+## v0.3.3
 
-## v0.3.2
+使用当前包中的 `Source/TideFM`。v0.3.3 更新 Go 管理器和网页，沿用原版 v0.3.2 的 ASI 及配套 F7 程序。若从本包重建管理器，进入 `Source/TideFM` 后运行 `python build.py --local-build ../../Manual/plugins/gta6-custom-radio.asi`。联网封面使用 Go 标准库，不需要配置密钥。自动测试使用模拟服务。
 
 在 Windows x64 上准备 Python 3.10+、Go 1.27.5、CMake 3.24+、Visual Studio 的 C++ 桌面组件与 Windows SDK，以及支持 Rust 2024 edition 的工具链和 `x86_64-pc-windows-msvc` 目标。首次构建需能访问 GitHub 和 crates.io。
 
@@ -21,6 +21,7 @@ python build.py
 | 需要修改的部分 | 入口 |
 | --- | --- |
 | 曲库、设置和安装逻辑 | [manager](../manager) |
+| 本地封面提取、联网检索与筛选 | [保存与优先级](../manager/coverstore.go) · [调度与 Deezer](../manager/covernet.go) · [网易云音乐与 TheAudioDB](../manager/covercatalogs.go) · [MusicBrainz 和 Cover Art Archive](../manager/coverarchive.go) · [匹配规则](../manager/covermatch.go) |
 | 双语管理器界面 | [manager/ui](../manager/ui) |
 | 游戏菜单与语言切换 | [native/menu](../native/menu) |
 | 游戏内播放卡片 | [native/hud](../native/hud) |

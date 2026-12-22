@@ -5,11 +5,12 @@
 <title data-en="Tide FM · Music manager">Tide FM · 潮汐电台</title>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script defer src="locale.js"></script>
+<script defer src="covers.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body class="booting">
 <header><div class="shell nav">
- <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.3.2</b>
+ <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.3.3</b>
  <div class="flex"></div><span id="host" class="muted"></span>
  <div class="languages" role="group" aria-label="语言" data-en-label="Language">
   <button type="button" lang="zh-CN" id="langZh" data-language="zh-CN" aria-pressed="true">简体中文</button>
@@ -39,12 +40,32 @@
     <button id="stationCover" aria-label="更换电台封面" title="更换电台封面" data-en-label="Change station artwork" data-en-title="Change station artwork"><img id="stationBadge" width="62" height="62" src="mark.svg" alt=""><span data-en="Logo">电台封面</span></button>
     <div><div class="eyebrow" id="stationNameShown">LOCAL MUSIC</div><h2><span data-en="My library">我的曲库</span> <span id="total"></span></h2></div>
    </div>
-   <div class="line"><button id="sample" data-en="Add test track">添加试音曲</button><button class="primary" id="add"><span aria-hidden="true">＋ </span><span data-en="Add music">添加音乐</span></button></div>
+   <div class="line"><button id="sample" data-en="Add test track">添加试音曲</button><button class="primary" id="add" aria-describedby="coverNotice"><span aria-hidden="true">＋ </span><span data-en="Add music">添加音乐</span></button></div>
   </div>
   <div id="note" hidden></div>
   <div class="columns">
    <div class="library">
-    <button id="drop"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21V4M9 11l7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"/></svg><span><span data-en="Drop music here or click to browse">拖入音乐文件，或点击选择</span><small data-en="MP3 · FLAC · WAV · OGG Vorbis · Up to 512 MB per track">MP3 · FLAC · WAV · OGG Vorbis　单曲最多 512 MB</small></span></button>
+    <section class="coverTools" aria-labelledby="coverOption">
+     <div class="line">
+      <label id="coverOption"><input id="onlineCovers" type="checkbox" role="switch" aria-describedby="coverNotice" disabled><span data-en="Look up missing covers online">联网补全封面</span></label>
+      <button id="fillCovers" aria-describedby="coverNotice" data-en="Fill missing covers" disabled>一键补全曲库封面</button>
+     </div>
+     <small id="coverNotice" data-en="Imports and bulk fills use embedded art first. For missing covers, online search shares the artist, title and version with the selected sources. These may come from the filename. Audio and full paths stay local.">导入和补全时优先提取内嵌封面。缺图时，联网搜索会向选中的来源发送歌手、歌名和版本信息。这些信息可能取自文件名，不上传音频或完整路径。</small>
+     <details id="coverSources" hidden>
+      <summary><span id="sourceHeading" data-en="Search sources">搜索来源</span><span id="sourceOrder"></span></summary>
+      <div id="sourceList" role="group" aria-labelledby="sourceHeading" aria-describedby="sourceHint"></div>
+      <small id="sourceHint" data-en="Search stops at the first reliable match. Keep at least one source selected. Changing sources or their order cancels the current check.">按顺序查询，找到可靠结果后停止。请至少保留一个来源。调整来源或顺序会取消当前补全任务。</small>
+     </details>
+     <div id="coverJob" hidden>
+      <div class="line">
+       <span id="coverAction"></span>
+       <button class="link" id="cancelCovers" data-en="Cancel">取消</button>
+      </div>
+      <progress id="coverProgress" aria-labelledby="coverAction" max="1" value="0"></progress>
+      <div id="coverStatus" role="status" aria-atomic="true"></div>
+     </div>
+    </section>
+    <button id="drop" aria-describedby="coverNotice"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21V4M9 11l7-7 7 7M5 20v5q0 3 3 3h16q3 0 3-3v-5"/></svg><span><span data-en="Drop music here or click to browse">拖入音乐文件，或点击选择</span><small data-en="MP3 · FLAC · WAV · OGG Vorbis · Up to 512 MB per track">MP3 · FLAC · WAV · OGG Vorbis　单曲最多 512 MB</small></span></button>
     <input type="file" id="files" accept=".mp3,.wav,.flac,.ogg" multiple hidden>
     <div id="result" role="status" hidden></div>
     <div class="tabs"><button class="tab" id="on" aria-pressed="true"></button><button class="tab" id="off" aria-pressed="false"></button><div class="flex"></div><input id="search" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲或歌手" data-en-placeholder="Search tracks or artists" data-en-label="Search tracks or artists"></div>
@@ -53,7 +74,7 @@
    </div>
    <aside>
     <div class="card">
-     <div class="cover" id="cover"><span id="coverLabel">TIDE <em>FM</em></span><span class="tag" data-en="Preview">本机试听</span></div>
+     <div class="cover" id="cover"><span id="coverLabel">TIDE <em>FM</em></span><span class="tag" data-en="Preview">本机试听</span><span class="coverSource" id="previewSource" hidden></span></div>
      <div class="pad">
       <h3 id="song"></h3>
       <p id="artist"></p>

@@ -28,10 +28,12 @@ var web embed.FS
 
 type app struct {
 	sync.Mutex
-	root *os.Root
-	byID map[string]Track
-	last atomic.Int64
-	quit chan struct{}
+	root     *os.Root
+	byID     map[string]Track
+	provider coverProvider
+	lookups  map[string]context.CancelFunc
+	last     atomic.Int64
+	quit     chan struct{}
 }
 
 func prefs() string {
@@ -52,6 +54,7 @@ func (a *app) use(dir string, remember bool) error {
 	if e != nil {
 		return e
 	}
+	a.stopCoverRequests()
 	if a.root != nil {
 		a.root.Close()
 	}
@@ -141,14 +144,20 @@ func (a *app) media(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, path.Base(p), st.ModTime(), f)
 }
 func (a *app) action(r *http.Request) any {
+	if r.URL.Path == "/fill-cover" {
+		return a.fillCover(r)
+	}
 	a.Lock()
 	defer a.Unlock()
 	route := r.URL.Path
 	q := r.URL.Query()
 	switch route {
+	case "/covers":
+		return a.coverSettings(r)
 	case "/api/language":
 		return languagePreference(r)
 	case "/exit":
+		a.stopCoverRequests()
 		select {
 		case a.quit <- struct{}{}:
 		default:
@@ -228,7 +237,11 @@ func (a *app) action(r *http.Request) any {
 			return fmt.Errorf("曲库已改变，请重新扫描")
 		}
 		if route == "/attach" {
-			return attachment(root, t, q.Get("kind"), r.Body)
+			err := attachment(root, t, q.Get("kind"), r.Body)
+			if err == nil && q.Get("kind") == "cover" {
+				a.updateCover(t)
+			}
+			return err
 		}
 		e := toggleTrack(root, t)
 		if e == nil {
@@ -247,7 +260,7 @@ func (a *app) handler(host, prefix string) http.Handler {
 	for _, name := range []string{"audio", "cover", "lyrics"} {
 		mux.HandleFunc("GET /"+name, a.media)
 	}
-	for _, route := range []string{"GET /api/language", "POST /api/language", "GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /art", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
+	for _, route := range []string{"GET /covers", "POST /covers", "POST /fill-cover", "GET /api/language", "POST /api/language", "GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /art", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
 		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == "POST" {
 				if r.Header.Get("X-Tide") != "manager" {

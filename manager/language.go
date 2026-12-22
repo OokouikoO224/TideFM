@@ -153,6 +153,9 @@ func (l locale) text(s string) string {
 }
 
 var managerEnglish = map[string]string{
+	"请检查封面设置": "Check the cover lookup setting.",
+	"无法保存联网封面设置，请检查本机设置目录":                      "Unable to save the online cover preference. Check the local settings folder.",
+	"封面或来源记录存在冲突，请先检查歌曲文件夹":                     "Conflicting artwork or source record. Check the track folder.",
 	"无法打开语言设置目录":                                "Unable to open the language preferences folder.",
 	"无法保存语言偏好，请检查本机设置目录":                        "Unable to save the language preference. Check the local settings folder.",
 	"请选择简体中文或英语":                                "Choose Simplified Chinese or English.",
@@ -160,14 +163,14 @@ var managerEnglish = map[string]string{
 	"选择平时启动 GTA VI 使用的 vodka.exe":               "Select the vodka.exe you use to launch GTA VI",
 	"无法打开文件选择窗口，也可将 vodka.exe 拖放到 TideFM.exe 上": "Cannot open the file picker. You can also drag vodka.exe onto TideFM.exe.",
 	"未能打开默认浏览器或文件夹，请检查系统设置":                     "Could not open your default browser or folder. Check Windows settings.",
-	"需要 Windows x64":                            "Windows x64 is required.",
-	"请在 Windows 使用目录选择器":                        "Use the file picker on Windows.",
-	"需要选择 vodka.exe":                            "Select vodka.exe.",
-	"请先选择 vodka.exe":                            "Select vodka.exe first.",
-	"启动器目录已改变，请刷新页面后重试":                         "The launcher folder changed. Refresh the page and try again.",
-	"请检查设置":                                     "Check your settings.",
-	"曲库已改变，请重新扫描":                               "The library changed. Rescan it.",
-	"未知请求":                                      "Unknown request.",
+	"需要 Windows x64":     "Windows x64 is required.",
+	"请在 Windows 使用目录选择器": "Use the file picker on Windows.",
+	"需要选择 vodka.exe":     "Select vodka.exe.",
+	"请先选择 vodka.exe":     "Select vodka.exe first.",
+	"启动器目录已改变，请刷新页面后重试":  "The launcher folder changed. Refresh the page and try again.",
+	"请检查设置":              "Check your settings.",
+	"曲库已改变，请重新扫描":        "The library changed. Rescan it.",
+	"未知请求":               "Unknown request.",
 
 	// Launcher and installation.
 	"目录无效":         "Invalid folder.",

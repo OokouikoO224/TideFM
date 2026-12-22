@@ -2,6 +2,15 @@
 
 [项目首页](README.md) · [安装与回退](docs/GUIDE.md#upgrade) · [所有发布包](https://github.com/OokouikoO224/TideFM/releases)
 
+## [v0.3.3](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.3) · 自动提取与多源补全专辑封面
+
+2026-12-22 · [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.3/TideFM-0.3.3-Windows-x64.zip) · [操作指南](docs/GUIDE.md#album-art) · [测试记录](TESTING.md)
+
+- 导入时从 MP3、FLAC 提取 JPG 或 PNG，保存到对应曲目旁，保留音频原文件。
+- 依次使用 Deezer、网易云音乐、TheAudioDB、MusicBrainz 和配套的 Cover Art Archive 查找图片。支持勾选和调整四个来源的优先级，使用专辑、版本及曲长排除错误结果。联网默认开启，可以关闭。
+- 增加「一键补全曲库封面」、图片来源、进度和取消按钮。手动图片优先，已有图片可离线使用。
+- 复用 v0.3.2 游戏插件和 F7 程序。已经安装 v0.3.2 或 v0.3.3 单源测试版的用户直接运行新管理器即可。测试版已收到游戏内封面正常显示的反馈。
+
 ## [v0.3.2](https://github.com/OokouikoO224/TideFM/releases/tag/v0.3.2) · F7 菜单键鼠修复
 
 2026-12-22 · [Windows x64 安装包](https://github.com/OokouikoO224/TideFM/releases/download/v0.3.2/TideFM-0.3.2-Windows-x64.zip) · [源码](https://github.com/OokouikoO224/TideFM/tree/v0.3.2) · [专辑封面设置](docs/GUIDE.md#album-art) · [使用和排错](docs/GUIDE.md#f7) · [实机验证清单](TESTING.md#f7)

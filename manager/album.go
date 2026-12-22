@@ -12,7 +12,7 @@ import (
 // Album art is read from bounded metadata blocks only. Skip unknown picture
 // encodings rather than guessing image offsets from arbitrary audio bytes.
 const (
-	maxAlbumTag    = 8 << 20
+	maxAlbumTag    = probeMaxTag
 	maxAlbumHeader = 128 << 10
 	maxAlbumFrames = 128
 )
@@ -209,15 +209,25 @@ func embeddedPicture(f *os.File) albumBlock {
 }
 
 func hasAlbum(root *os.Root, track Track) bool {
-	if track.Issue != "" || track.Cover != "" || (track.Format != "MP3" && track.Format != "FLAC") {
+	if track.Issue != "" || (track.Format != "MP3" && track.Format != "FLAC") {
 		return false
+	}
+	if track.Cover != "" {
+		return track.CoverSource == "embedded"
 	}
 	f, e := root.Open(track.rel)
 	if e != nil {
 		return false
 	}
 	defer f.Close()
-	return embeddedPicture(f).size > 0
+	pic := embeddedPicture(f)
+	if pic.size == 0 {
+		return false
+	}
+	// Do not advertise a broken preview for a truncated picture with a
+	// structurally valid header. Imported artwork usually has a sidecar.
+	_, _, err := image.Decode(io.NewSectionReader(f, pic.left, pic.size))
+	return err == nil
 }
 
 func (a *app) albumImage(w http.ResponseWriter, r *http.Request) {
