@@ -9,3 +9,12 @@ __pycache__/
 /dist/
 /codec-test/fixtures/
 /linux
+manager/generated_native.go
+/objects/
+*.obj
+*.res
+*.lib
+/start.png
+/studio.png
+/presets.png
+/fail.png

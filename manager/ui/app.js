@@ -10,6 +10,7 @@ function msg(id,value){
 }
 function fail(e){
  const s=e.message||String(e);
+ if($("artDialog").open){msg("artError",s);return}
  if($("prefs").open){msg("configError",s);return}
  msg("error",s);
  clearTimeout(alertTimer);
@@ -75,6 +76,7 @@ function diagnostic(){
  let note=[];
  if(s.game_sound!=="1"||s.mode!=="wheel"||s.show_custom==="0")note.push("已有配置未启用完整原生轮盘模式。退出游戏，打开电台设置并保存即可启用。");
  if(s.separate_stations==="1")note.push("已启用独立电台，请直接在轮盘中寻找本地音乐台。");
+ if(s.now_playing!=="2"||s.cover_art==="0")note.push("想在每首歌开始时看到封面？在电台设置里选择「每首歌都显示」并勾选「显示封面」。");
  if(!tracks.some(t=>t.On&&!t.Issue))note.push("先添加一首音乐，再进故事模式。上车打开电台轮盘，选择 "+(s.station_name||"Custom")+"。");
  msg("note",note.join("\n"));
 }
@@ -86,12 +88,16 @@ function draw(){
  const ok=ready(state);
  $("studio").hidden=$("settings").hidden=!ok;
  $("welcome").hidden=$("steps").hidden=!!ok;
- if(ok){diagnostic();return}
+ if(ok){
+  diagnostic();
+  $("stationNameShown").textContent=state.Settings.station_name||"Custom";
+  return;
+ }
  $("pick").hidden=!!dir;
  $("check").hidden=!dir;$("install").hidden=!dir||!!state.Error||state.Active;
  if(!dir)return;
  $("heading").textContent=state.Error?"请检查启动器":state.Active?"请先关闭游戏":state.Other?"检测到其他版本":state.Installed?"补齐电台文件":"准备好安装电台了";
- $("lead").textContent=state.Error||(state.Active?"退出所有正在运行的 Vodka，再点击重新检查。":state.Other?"继续前会备份并替换现有的电台插件，保留已有音乐与配置。":"已找到 VISE 文件。将安装 Custom Radio 2.0.1，保留现有歌曲和配置，不修改启动器或 VISE。");
+ $("lead").textContent=state.Error||(state.Active?"退出所有正在运行的 Vodka，再点击重新检查。":state.Other?"继续前会备份并替换现有的电台插件，保留已有音乐与配置。":"已找到 VISE 文件。将安装 Tide FM 0.3.0 中文插件，保留现有歌曲和配置，不修改启动器或 VISE。");
  $("install").textContent=state.Other?"备份并替换插件":state.Installed?"修复电台":"安装电台";
  $("prereq").textContent="推荐 VISE 0.9.5　·　目标游戏版本 1.0.2.1";
 }
@@ -101,11 +107,11 @@ async function update(full=false){
  const changed=ready(s)!==ready(state)||state.Dir!==s.Dir;
  state=s;
  if(changed){stop();tracks=[];activeTab=true;$("search").value="";result("")}
- if(ready(state)&&(full||changed))await scan();
+ if(ready(state)&&(full||changed)){await scan();await refreshStationArt()}
  draw();
 }
 async function heartbeat(){
- if(busy||syncing||quitting||document.hidden||$("prefs").open||$("summary").open)return;
+ if(busy||syncing||quitting||document.hidden||$("prefs").open||$("summary").open||$("artDialog").open)return;
  syncing=true;try{await update()}catch(e){fail(e)}finally{syncing=false}
 }
 async function pick(){
@@ -115,9 +121,9 @@ async function pick(){
 $("pick").onclick=$("change").onclick=task(pick);
 $("check").onclick=task(()=>update(true));
 $("install").onclick=task(async()=>{
- if(state.Other&&!confirm("将备份当前 gta6-custom-radio.asi 并换成 2.0.1。原有配置会保留。确认继续？"))return;
+ if(state.Other&&!confirm("将备份当前 gta6-custom-radio.asi 并换成 Tide FM 0.3.0 中文插件。原有配置会保留。确认继续？"))return;
  await post("install"+(state.Other?"?replace=1":""));await update(true);
- result("安装完成。先添加音乐或试音曲，进游戏后上车选 Custom。");
+ result("安装完成。上车选择 "+(state.Settings.station_name||"Custom")+"。升级保留了原配置，可在电台设置里选择每首歌都显示播放卡片。");
 });
 $("repair").onclick=task(async()=>{
  if(!confirm("将补齐缺失的组件，保留已有文件和设置。继续修复？"))return;
@@ -164,7 +170,7 @@ function render(){
   play.onclick=()=>choose(t,true).catch(fail);
   const name=child(row,"button",undefined,"select");name.title=t.File;
   child(name,"strong",t.Title||t.File);
-  child(name,"small",t.Issue||[t.Artist,t.Format,t.LRC?"LRC":"",t.Cover?"封面":"",!t.Owned?"手动添加":""].filter(Boolean).join(" · "),t.Issue?"bad":"");
+  child(name,"small",t.Issue||[t.Artist,t.Format,t.LRC?"LRC":"",t.Cover?"封面":t.Embedded?"内嵌封面":"",!t.Owned?"手动添加":""].filter(Boolean).join(" · "),t.Issue?"bad":"");
   name.onclick=()=>choose(t,false).catch(fail);
   child(row,"span",t.Issue?"—":fmt(t.Seconds),"duration");
   if(t.Owned){
@@ -188,7 +194,7 @@ function stop(){
  selected=undefined;player.pause();player.removeAttribute("src");player.load();
  $("song").textContent="选择一首歌开始试听";
  $("artist").textContent="试听和游戏内播放相互独立。";
- $("cover").style.backgroundImage="";$("coverLabel").hidden=false;
+ updateTrackArt();
  $("extras").hidden=player.hidden=true;
  lines=[];msg("line","");
 }
@@ -199,8 +205,7 @@ async function choose(t,toggle){
  selected=t;
  $("song").textContent=t.Title;
  $("artist").textContent=[t.Artist,t.File].filter(Boolean).join(" · ");
- $("cover").style.backgroundImage=t.Cover?'url("cover?id='+t.ID+'&v='+artVersion+'")':"";
- $("coverLabel").hidden=!!t.Cover;
+ updateTrackArt();
  $("extras").hidden=!t.Owned;
  $("coverPick").textContent=t.Cover?"更换封面":"添加封面";
  $("lrcPick").textContent=t.LRC?"更换歌词":"添加歌词";
@@ -234,7 +239,7 @@ player.onplay=player.onpause=()=>render();
 player.onerror=()=>{if(player.hasAttribute("src"))fail(Error("浏览器未能试听该文件，请检查音频编码。游戏使用独立解码器。"))};
 $("sample").onclick=task(async()=>{
  const {id}=await post("sample");activeTab=true;$("search").value="";await scan(id);
- result("试音曲已加入。先试听，再暂停网页播放，进游戏上车选 Custom。");
+ result("试音曲已加入。先试听，再暂停网页播放，进游戏上车选 "+(state.Settings.station_name||"Custom")+"。");
 });
 $("drop").onclick=$("add").onclick=()=>{if(!busy)$("files").click()};
 const upload=task(async files=>{
@@ -266,7 +271,7 @@ for(const [btn,id,kind] of [["coverPick","image","cover"],["lrcPick","text","lyr
   const target=selected.ID;
   await post("attach?id="+target+"&kind="+kind,file);artVersion++;
   await scan(target);
-  result(kind==="cover"?"封面已保存。游戏可能优先显示歌曲内嵌封面。":"已保存歌词并写入本地缓存。试听时可预览，游戏内显示还取决于歌词设置和标签匹配。");
+  result(kind==="cover"?"封面已保存。同目录图片优先于内嵌封面，重启游戏生效。":"已保存歌词并写入本地缓存。试听时可预览，游戏内显示还取决于歌词设置和标签匹配。");
  });
 }
 $("Volume").oninput=()=>$("vol").textContent=$("Volume").value+"%";
@@ -274,6 +279,8 @@ $("settings").onclick=()=>{
  if(busy)return;
  const m=state.Settings;
  $("Name").value=m.station_name||"Custom";$("Volume").value=m.volume||90;$("Volume").oninput();
+ $("Card").value=m.now_playing||"2";
+ $("Duration").value=Math.min(10,Math.max(1,Math.round(Number(m.now_playing_seconds)||6)));
  $("Ads").value=m.ad_breaks||0;
  for(const [key,name] of Object.entries(names))$(key).checked=m[name]==="1";
  msg("configError","");$("prefs").showModal();
@@ -282,7 +289,7 @@ $("cancel").onclick=()=>$("prefs").close();
 $("config").onsubmit=ev=>{
  ev.preventDefault();
  task(async()=>{
-  const data={Name:$("Name").value,Volume:Number($("Volume").value),Ads:Number($("Ads").value)};
+  const data={Name:$("Name").value,Volume:Number($("Volume").value),Ads:Number($("Ads").value),Card:Number($("Card").value),Duration:Number($("Duration").value)};
   for(const key of Object.keys(names))data[key]=$(key).checked;
   await post("config",JSON.stringify(data));
   $("prefs").close();await update();result("电台设置已保存。下次启动游戏时生效。");
@@ -290,14 +297,14 @@ $("config").onsubmit=ev=>{
 };
 setInterval(heartbeat,7000);
 document.addEventListener("visibilitychange",heartbeat);
-update(true).catch(fail);
+
 
 $("report").onclick=task(async()=>{
  await update(true);
  if(!ready(state))return;
  const s=state.Settings,d=state.Diag,yes=b=>b?"是":"未确认";
  $("reportText").value=[
-  "Tide FM 0.2.0 · Custom Radio "+state.Version,
+  "Tide FM 0.3.0 · Custom Radio "+state.Version,
   "VISE 文件存在　"+yes(state.Vise),
   "Vodka 进程运行　"+yes(state.Active),
   "轮播中 / 文件预检异常　"+tracks.filter(t=>t.On).length+" / "+tracks.filter(t=>t.On&&t.Issue).length,
@@ -317,3 +324,64 @@ $("copy").onclick=async()=>{
  catch{$("reportText").select();$("copy").textContent="请按 Ctrl+C"}
 };
 $("closeSummary").onclick=()=>$("summary").close();
+
+// The station logo is independent from images that belong to a single song.
+const presetButtons=[...document.querySelectorAll("#artDialog [data-preset]")];
+let stationSrc="",stationChoice="",stationUpload=null;
+function updateTrackArt(){
+ const artwork=(selected?.Cover||selected?.Embedded)?(selected.Cover?"cover":"album")+"?id="+selected.ID+"&v="+artVersion:stationSrc;
+ $("cover").style.backgroundImage=artwork?'url("'+artwork+'")':"";
+ $("cover").classList.toggle("recordArt",!!artwork);
+ $("coverLabel").hidden=!!artwork;
+}
+async function refreshStationArt(){
+ const url="station-art?v="+Date.now();
+ const r=await fetch(url);
+ stationSrc=r.status===200?url:"";
+ $("stationBadge").src=stationSrc||"mark.svg";
+ updateTrackArt();
+}
+function renderStationArt(image,label,preset="",upload=null){
+ const ctx=$("stationCanvas").getContext("2d");
+ ctx.clearRect(0,0,256,256);
+ ctx.drawImage(image,0,0,256,256);
+ stationChoice=preset;
+ stationUpload=upload;
+ msg("artError","");
+ $("artChoice").textContent=label;
+ $("saveStation").disabled=!preset;
+ for(const b of presetButtons)b.setAttribute("aria-pressed",b.dataset.preset===preset);
+}
+$("stationCover").onclick=$("editStationArt").onclick=task(async()=>{
+ const badge=$("stationBadge");
+ await badge.decode();
+ $("stationArtLabel").textContent=state.Settings.station_name||"Custom";
+ renderStationArt(badge,stationSrc?"当前封面":"请选择封面");
+ $("artDialog").showModal();
+});
+for(const b of presetButtons)b.onclick=task(async()=>{
+ const img=b.querySelector("img");await img.decode();
+ renderStationArt(img,b.textContent,b.dataset.preset);
+});
+$("pickStationArt").onclick=()=>{if(!busy)$("stationFile").click()};
+$("stationFile").onchange=task(async ev=>{
+ const f=ev.target.files[0];
+ ev.target.value="";
+ if(!f)return;
+ if(f.size>4194304)throw Error("台标图片最大为 4 MB");
+ // Preview the exact pixels produced by the bounded server-side image decoder.
+ const result=await post("art?preset=upload&preview=1",f);
+ const blob=new Blob([Uint8Array.from(atob(result.png),c=>c.charCodeAt(0))],{type:"image/png"});
+ const img=await createImageBitmap(blob);
+ renderStationArt(img,f.name,"upload",blob);img.close();
+});
+$("cancelStation").onclick=()=>{if(!busy)$("artDialog").close()};
+$("artDialog").oncancel=e=>{if(busy)e.preventDefault()};
+$("artDialog").onclose=()=>{stationUpload=null};
+$("saveStation").onclick=task(async()=>{
+ if(!stationChoice)return;
+ await post("art?preset="+encodeURIComponent(stationChoice),stationUpload||"");
+ await refreshStationArt();
+ $("artDialog").close();result("电台封面已保存，重启游戏后生效。");
+});
+update(true).catch(fail);

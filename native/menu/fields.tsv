@@ -1,0 +1,71 @@
+volume	自电台音量	只调整自电台。使用游戏音频时，90% 的音量通常接近原版电台的 100%。
+game_radio_volume	原版电台音量	100% 保留原版音量。游戏设置中的媒体音量仍然有效。
+shuffle	随机播放	打乱本地、YouTube 和 Plex 歌曲的顺序。Spotify 需要播放器支持。
+repeat_count	单曲重复次数	设置额外播放次数。0 表示持续循环，直到再次按重复键或切歌。
+radio_clock	切台后继续计时	切走、关掉电台或离开收听范围后，歌曲仍按时间推进。暂停时停止计时。
+pause_when_unfocused	切出游戏时暂停	切换到其他程序时暂停自电台。
+level_songs	音量均衡	从下一首开始，减小不同歌曲之间的音量差。Spotify 使用自己的音量设置。
+station_name	电台名称	更改轮盘上的名称。可以粘贴中文台名，保存后重新打开轮盘查看。
+game_sound	使用游戏音频	通过车载和场景音响播放。关闭后使用独立输出。
+music_boost	音乐增益	调整游戏音响中的音乐响度，单位为 dB。请从较低音量开始。
+level_target	目标响度	值越接近零，音乐越响。下一首开始生效，单位为 LUFS。
+level_mode	均衡方式	按专辑处理会保留曲目间的音量差。缺少专辑信息时按单曲处理。
+world_genre	曲风筛选	不限曲风时可设置出现概率。指定曲风后，只有偏好该风格的车辆和场所会选台。关闭后仅自己可收听。
+world_share	自电台出现概率	控制其他车辆和场所选中自电台的概率。固定电台及已在播放的电台不受影响。
+song_lines	轮盘显示歌名和歌手	在台名下方显示当前曲目的名称和歌手。重新打开轮盘查看。
+controls_preset	按键预设	自动模式兼容键盘和手柄。选用自定义后可逐项改键，重启游戏应用预设。
+double_tap_custom	双击方向键右	在车内双击手柄方向键右可回到上次的自电台，单击仍控制转向灯。
+scrub_step_seconds	跳转间隔（秒）	在电台轮盘中使用扳机快进或快退时，每次跳转的时长。
+song_bar	显示播放进度	在轮盘中显示歌曲播放进度和时长。
+lyrics	显示同步歌词	在屏幕下方显示歌词。缺少本地缓存时，可能联网向 LRCLIB 查询歌曲信息。
+cover_art	显示专辑封面	在播放卡片上显示歌曲封面。图片显示需要 VISE 的图像支持。
+now_playing	正在播放卡片	选择何时显示歌名和歌手。可在切台、切换音源和切歌时显示，也可每首歌都显示。
+now_playing_seconds	卡片停留时间（毫秒）	控制卡片自动淡出的等待时间。1000 毫秒等于 1 秒。
+wheel_volume	轮盘音量控制	在轮盘或音响界面调整音量。原版电台和自电台分别记忆。
+show_controls	显示按键提示	在轮盘和音响界面显示已绑定的快捷操作。
+button_names	手柄图标	仅更换屏幕上的按键图标，不改变实际按键。
+volume_step	音量步长（%）	设置每次按下轮盘音量键时的改变量。其他音量快捷键仍每次调整 5 个百分点。
+spotify_auto_car	上车自动切到 Spotify	上车时优先选择 Spotify。若要使用游戏内音效，请选中自电台。
+spotify_keep_pause	换车时保持暂停	换车后 Spotify 保持暂停，直到手动继续播放。
+spotify_car_memory	按车辆记忆音量	本次游戏中分别记住每辆车的 Spotify 音量。主音量控制基础音量。
+spotify_exit_y	离车后继续播放 Spotify	下车后在车辆附近仍可听到音乐。需要先关闭跟随车载电台开关。
+spotify_parked_seconds	停车播放计时（秒）	下车后到时停止播放。0 表示不限时，离开范围也会停止。
+spotify_follow_game_radio	跟随车载电台开关	开启后，只有使用游戏音频、车载收音机已开启并选中自电台时才播放 Spotify。
+spotify_double_tap	双击保持离车播放	离车时双击 Y 或三角键保持音乐播放。关闭此项后单击即可。
+spotify_door_muffle	关门后音量衰减（%）	车门关闭时减小车外的 Spotify 音量。0% 不额外衰减。
+outside_range	车外收听距离（米）	离开车辆时音乐逐渐变轻，到达设定距离后静音。
+outside_volume	车外音量（%）	设置车辆旁的基础音量。距离和车门可能进一步降低音量。
+spotify_dialogue_volume	对白期间音量（%）	对白期间保留的 Spotify 音量比例。0% 静音，100% 保持原音量。
+spotify_call_volume	通话期间音量（%）	电话期间保留的 Spotify 音量比例。0% 静音，100% 保持原音量。
+spotify_cutscene_volume	过场期间音量（%）	过场期间保留的 Spotify 音量比例。0% 静音，100% 保持原音量。
+spotify_fade_ms	淡出时间（毫秒）	对白开始时，Spotify 音量降至目标值的时间。
+spotify_hold_ms	对白间隔保持（毫秒）	对白结束后，继续保持低音量的时间。
+spotify_recovery_ms	恢复时间（毫秒）	保持时间结束后，逐渐恢复原音量所需的时间。
+youtube_cache_mb	缓存大小（MiB）	限制本地视频音乐缓存占用。大容量缓存需要足够的磁盘空间。
+youtube_preload	预加载方式	选择按歌曲数量或文件大小提前缓存，也可关闭预加载。
+youtube_preload_songs	预加载歌曲数	提前缓存的歌曲数量。需要先选择按歌曲数预加载。
+youtube_preload_mb	预加载大小（MiB）	提前缓存的容量，最多可用总缓存大小。
+pause_hold_seconds	播放键长按时长（秒）	在轮盘中长按多久后播放或暂停。0 表示按下立即生效。
+repeat_hold_seconds	重复键长按时长（秒）	在轮盘中长按多久后开始重复播放。
+source_hold_seconds	切换音源长按时长（秒）	在轮盘中长按多久后切换音源。
+spotify	Spotify	将 Spotify 加入音源。关闭时会切到其他音源。
+spotify_player	播放器	自动模式优先选择桌面应用。网页版独立播放，没有游戏空间音效。
+spotify_launch	自动打开 Spotify	选择该音源时，若桌面应用未运行则自动启动。
+spotify_boost	Spotify 增益	调整经游戏音频播放时的音量增益，单位为 dB。请从低音量开始。
+soloist_prepare_early	提前准备 Soloist	提前准备 Spotify 音频。关闭并重启游戏会停用应用内音量控制。
+soloist_volume_mode	应用音量策略	限制模式只会降低音量。固定模式可能增大音量，请先调低设备音量。手动模式不接管应用音量。
+soloist_game_volume	应用内音量（%）	请从低音量开始。过高的音量可能造成失真或损伤听力。
+soloist_restore_volume	退出后恢复音量	退出时若播放器仍暂停且音量未被手动更改，则恢复先前音量。
+apple_music	Apple Music	将 Apple Music 加入音源。关闭时会切到其他音源。
+apple_music_player	播放器	自动模式优先选择桌面应用。系统未显示歌曲信息时可尝试应用窗口模式。
+apple_music_launch	自动打开 Apple Music	选择该音源时，若桌面应用未运行则自动启动。
+apple_music_boost	Apple Music 增益	调整经游戏音频播放时的音量增益，单位为 dB。
+tidal	TIDAL	将 TIDAL 加入音源。关闭时会切到其他音源。
+tidal_launch	自动打开 TIDAL	选择该音源时，若桌面应用未运行则自动启动。
+media_app	媒体应用	播放 Windows 媒体控件中列出的应用或浏览器音频。在原应用中选歌。
+separate_stations	独立电台	为不同音源或 stations 下的每个文件夹单独建立轮盘电台。主台仍播放本地音乐。重启生效。
+show_custom	在轮盘中显示主台	关闭后隐藏主台并停止其他车辆选用主台。仅在有其他独立电台时可关闭。
+double_tap_station	双击方向键右切换到	选择回到上一电台或固定切至某一自电台。若目标不可用则回到上一电台。
+hide_uninstalled	隐藏未安装的播放器	隐藏未安装的 Spotify 和 TIDAL 应用音源。
+ad_breaks	插播广告概率（%）	通过游戏音响播放时，每首歌后插播原版广告或新闻的概率。0% 表示不插播。
+remember_position	记住播放进度	重新启动后从上次歌曲和位置继续播放。外部应用可自行记忆进度。

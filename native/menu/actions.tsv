@@ -1,0 +1,217 @@
+Playback	播放
+Sources	音源
+Stations	电台
+World	场景
+Appearance	外观
+Controls	按键
+Advanced	高级
+Library	曲库
+Volume	音量
+Audio	音频
+Groups	电台分组
+Game	游戏
+Folders	文件夹
+More	更多
+Preset	预设
+Spotify in cars	车载 Spotify
+Spotify fades	Spotify 音量渐变
+Controller - Radio wheel	手柄 · 电台轮盘
+Keyboard shortcuts	键盘快捷键
+Controller - Anytime	手柄 · 全局
+Exit Game?	确认退出游戏？
+Exit Game	退出游戏
+Exit requested.	已请求退出。
+Confirm removal	确认移除
+Custom Radio	自电台
+Built-in stations	原版电台
+On	开
+Off	关
+Not set	未设置
+Custom	自定义
+Keyboard	键盘
+Automatic	自动
+Desktop app	桌面应用
+Web player	网页播放器
+App window	应用窗口
+Every song	每首歌
+On radio changes	切台或切歌时
+Unassigned	未绑定
+Any taste	不限曲风
+None	无
+Limit	仅限制
+Fixed	固定音量
+Unmanaged	手动
+Per track	按单曲
+Per album	按专辑
+Songs	按歌曲数
+Size	按大小
+Previous station	上一电台
+Local Music	本地音乐
+Local files	本地文件
+Local Files	本地文件
+YouTube links	YouTube 链接
+YouTube Links	YouTube 链接
+Your sources	我的音源
+New group...	新建分组…
+How to make a group	如何创建分组
+Open music folder	打开音乐文件夹
+Refresh list	刷新列表
+Open stations folder	打开电台文件夹
+Add copied link	添加已复制的链接
+No links yet	还没有链接
+No music found	未找到音乐
+No sources yet	还没有音源
+Previous stations	上一页电台
+More stations	更多电台
+Previous links	上一页链接
+Previous songs	上一页歌曲
+More links	更多链接
+More songs	更多歌曲
+Return to station	返回电台
+Return to Advanced	返回高级设置
+Return to list	返回列表
+Return to Music sources	返回音源
+Cancel	取消
+Retry link	重试链接
+Remove link...	移除链接…
+Remove song...	移出歌曲…
+Remove link	移除链接
+Move song	移出歌曲
+World radios...	场景电台…
+Open folder	打开文件夹
+After a restart	重启后生效
+Radio wheel - after a restart	电台轮盘 · 重启后生效
+Show on the radio wheel	显示在轮盘中
+On the radio wheel	轮盘中的电台
+On the radio wheel: full	轮盘已满
+Not on the radio wheel	未加入轮盘
+World chance: shared	出现概率 · 共享
+Group name	分组名称
+Shuffle	随机播放
+Try again	重试
+Unassign	取消绑定
+Press your buttons	请按下手柄按键
+Press a key	请按键
+Remove shortcut	移除快捷键
+Change button	更改手柄按键
+Change key	更改键盘按键
+Enter a name	输入名称
+Enter a number	输入数字
+Insert character	插入字符
+Paste name	粘贴名称
+Clear	清空
+Fine adjustment	微调
+Decrease	减少
+Increase	增加
+Paste	粘贴
+Restore default	恢复默认值
+Unsaved progress may be lost.	未保存的游戏进度可能丢失。
+Exit the game after confirmation.	确认后将退出游戏。
+Browse your songs, open the music folder or remove a song from your library.	浏览曲库、打开音乐目录或移出歌曲。
+Add songs to this folder, then refresh the list.	将音乐放入此文件夹后刷新列表。
+Add or remove YouTube and YouTube Music links, or retry a failed link.	管理 YouTube 和 YouTube Music 链接，或重试失败的链接。
+Videos and playlists must be public or unlisted. Private links won't play.	仅支持公开或不公开列出的内容，无法播放私人链接。
+Check for new or removed links.	重新检查已添加或移除的链接。
+Check for new or removed songs.	重新扫描本地音乐的变化。
+Open the music folder to add songs, then refresh the list.	打开音乐文件夹并添加歌曲，然后刷新列表。
+Go back to the previous part of the list.	查看上一页。
+Show the next part of the list.	查看下一页。
+Select to check the link or remove it.	选择后可查看或移除链接。
+Select to manage this song.	选择后可管理这首歌曲。
+Could not play this link.	无法播放此链接。
+Source limit reached. Remove an unused source and restart the game.	已达到音源上限。请移除不用的音源并重启游戏。
+Ready to play.	可以播放。
+Checking link...	正在检查链接…
+Remove this link? Music already saved on disk will stay there.	确定移除链接？已保存到磁盘的音乐会保留。
+Move this song to removed-music? To restore it, move it back to the music folder.	确定将歌曲移至 removed-music？移回 music 文件夹即可恢复。
+List refreshed.	已刷新列表。
+Moved to removed-music.	已移至 removed-music 文件夹。
+This song is no longer available. Refresh the list.	找不到这首歌，请刷新列表。
+Copy one line of text first.	请先复制单行文本。
+Type a new name, paste one, or pick characters with Character and Insert character.	输入或粘贴新名称，也可选择字符后逐个插入。
+Type a number or use the controls below.	输入数字或使用下方的控件调整。
+Enter: Save	Enter 保存
+Esc: Cancel	Esc 取消
+Backspace: Delete a character	Backspace 删除一个字符
+Choose a button or press several buttons together.	选择手柄按键，也可同时按下多个键。
+Choose a new key for this action.	为此操作指定一个新按键。
+Press Esc to cancel.	按 Esc 取消。
+Release all buttons, then press and release the new button or combination.	松开所有按键，再按下并松开新的按键或组合键。
+Release all keys, then press the new key.	松开所有按键后按下新键。
+Remove this shortcut?	确定移除此快捷键？
+Save	保存
+Default	默认
+Current	当前
+New	新建
+New name	新名称
+New value	新值
+Range	范围
+Step	步长
+Character	字符
+Group	分组
+Name	名称
+Position	顺序
+World genre	场景曲风
+World chance	出现概率
+Select to enter an exact value.	选择此项可输入精确数值。
+Select to enter a time in seconds.	选择此项可按秒输入。
+Select to enter an exact time in milliseconds.	选择此项可按毫秒输入。
+Select for presets or an exact size.	选择预设或输入精确容量。
+Select to enter an exact size.	选择此项可输入精确容量。
+The closest allowed value is shown. Your original setting has not changed.	显示最接近的可选值，原设置未改变。
+Saved. Takes effect after restart.	已保存，重启游戏后生效。
+Saved. Restart the game to use the new controls.	已保存，重启游戏后使用新按键。
+Saved.	已保存。
+No changes.	未作更改。
+Restart the game for this change to take effect.	请重启游戏以应用此改动。
+Restart the game after choosing a preset. Until then your current controls stay active.	预设将在下次启动时生效，当前按键保持可用。
+Could not load your settings. Close and reopen this menu.	无法读取配置，请关闭并重新打开此菜单。
+Default restored.	已恢复默认值。
+Defaults restored for this tab.	已还原本页默认值。
+Set Controls preset to Custom to change this.	请先将按键预设设为自定义。
+Only available when music plays through the game.	仅在使用游戏音频时可用。
+Game audio is starting. Reopen Settings in a moment.	游戏音频正在启动，请稍后重新打开设置。
+Available in radio wheel mode.	仅在轮盘模式下可用。
+Custom station text is off. The wheel will keep its original text.	自定义文本已关闭，轮盘保留原版文字。
+Assign the button only, not the one that opens the wheel.	只绑定操作键，无需同时按下打开轮盘的键。
+Works without opening the wheel.	无需打开轮盘即可操作。
+Turn on "Wheel volume controls" first.	请先开启轮盘音量控制。
+Turn on "Even out song volume" in Playback.	请先在播放页开启音量均衡。
+Turn on Spotify in Sources.	请先在音源页开启 Spotify。
+Turn on Apple Music in Sources.	请先在音源页开启 Apple Music。
+Turn on outside playback first.	请先开启车外播放。
+Set Player to Automatic or Desktop app.	请选择自动或桌面应用。
+Set Player to Automatic, Desktop app or App window.	请选择自动、桌面应用或应用窗口。
+Turn on the cache first: set Cache size above 0.	请先将缓存大小设为大于 0 的值。
+Set Preload to Songs first.	请先将预加载方式设为按歌曲数。
+Set Preload to Size first.	请先将预加载方式设为按大小。
+Set the genre filter to Any taste first.	请先将曲风筛选设为不限曲风。
+Applies the next time a station is chosen.	下次选台时生效。
+Volume up	增大音量
+Volume down	减小音量
+Wheel shortcut	轮盘快捷键
+No boost	无增益
+Your music folder.	你的本地音乐文件夹。
+No free slot	没有可用位置
+RT: Fast-forward	RT 快进
+LT: Rewind	LT 快退
+R2: Fast-forward	R2 快进
+L2: Rewind	L2 快退
+That shortcut is not supported. Try another.	不支持此快捷键，请换一个。
+Open the music folder.	打开音乐文件夹。
+Change the name shown on the radio wheel.	更改轮盘中显示的台名。
+Reopen the radio wheel to see it.	重新打开轮盘查看。
+Change the station's name.	更改此电台名称。
+Change the group's name on the radio wheel.	更改轮盘中的分组名称。
+Play this station's songs in random order.	随机播放此电台的歌曲。
+Starts with the next song.	下一首开始生效。
+Set this station's volume.	调整此电台的音量。
+The volume keys change it too while the station plays in your car.	也可以在车内收听此电台时直接按音量键调整。
+Only for stations that play the songs in their folder.	仅在播放电台文件夹内的歌曲时可用。
+On the radio wheel: full	轮盘已满
+Takes effect the next time the game starts.	下次启动游戏时生效。
+Off: not on the wheel and not played in the world. Its folder, music and settings are kept.	关闭后电台将从轮盘和场景中隐藏，其文件夹、音乐和设置会保留。
+Add songs, links, streams or a playlist first.	请先添加歌曲、链接、直播流或播放列表。
+Custom is back on the radio wheel.	主台已恢复到轮盘。
+Custom is off the radio wheel.	主台已从轮盘隐藏。
+Your music folder	音乐目录

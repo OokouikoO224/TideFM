@@ -193,6 +193,15 @@ func (a *app) action(r *http.Request) any {
 			return err
 		}
 		return launch(filepath.Join(root.Name(), musicDir))
+	case "/art":
+		if q.Get("preview") == "1" && q.Get("preset") == "upload" {
+			b, e := stationUpload(r.Body)
+			if e != nil {
+				return e
+			}
+			return map[string][]byte{"png": b}
+		}
+		return saveStationArt(root, q.Get("preset"), r.Body)
 	case "/config":
 		var opts Options
 		if e := json.NewDecoder(r.Body).Decode(&opts); e != nil {
@@ -231,10 +240,12 @@ func (a *app) handler(host, prefix string) http.Handler {
 	ui, _ := fs.Sub(web, "ui")
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServer(http.FS(ui)))
+	mux.HandleFunc("GET /station-art", a.stationImage)
+	mux.HandleFunc("GET /album", a.albumImage)
 	for _, name := range []string{"audio", "cover", "lyrics"} {
 		mux.HandleFunc("GET /"+name, a.media)
 	}
-	for _, route := range []string{"GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
+	for _, route := range []string{"GET /state", "GET /tracks", "POST /pick", "POST /install", "POST /open", "POST /config", "POST /art", "POST /upload", "POST /sample", "POST /toggle", "POST /attach", "POST /exit"} {
 		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method == "POST" {
 				if r.Header.Get("X-Tide") != "manager" {
@@ -244,7 +255,7 @@ func (a *app) handler(host, prefix string) http.Handler {
 				n := int64(65536)
 				if r.URL.Path == "/upload" {
 					n = songLimit + 1
-				} else if r.URL.Path == "/attach" {
+				} else if r.URL.Path == "/attach" || r.URL.Path == "/art" {
 					n = (4 << 20) + 1
 				}
 				r.Body = http.MaxBytesReader(w, r.Body, n)

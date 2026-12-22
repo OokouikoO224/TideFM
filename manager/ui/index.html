@@ -8,7 +8,7 @@
 </head>
 <body>
 <header><div class="shell nav">
- <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.2.0</b>
+ <img src="mark.svg" alt="" width="38" height="38"><strong>Tide FM</strong><b class="version">v0.3.0</b>
  <div class="flex"></div><span id="host" class="muted">本机管理器</span>
  <button id="settings" hidden>电台设置</button><button id="exit" class="quiet">退出管理器</button>
 </div></header>
@@ -26,7 +26,10 @@
  </section>
  <div id="steps" hidden><div><i>01</i><h3>安装电台</h3><p>关闭游戏，确认选中常用的 Vodka 目录。</p></div><div><i>02</i><h3>导入音乐</h3><p>添加自己的歌曲，或先用 6 秒试音曲检查。</p></div><div><i>03</i><h3>上车收听</h3><p>打开电台轮盘，选 Custom 和 Local Music。</p></div></div>
  <section id="studio" hidden>
-  <div class="title"><div><div class="eyebrow">LOCAL MUSIC</div><h2>我的曲库 <span id="total"></span></h2></div>
+  <div class="title"><div class="line brandLine">
+    <button id="stationCover" aria-label="更换电台封面" title="更换电台封面"><img id="stationBadge" width="62" height="62" src="mark.svg" alt=""><span>电台封面</span></button>
+    <div><div class="eyebrow" id="stationNameShown">LOCAL MUSIC</div><h2>我的曲库 <span id="total"></span></h2></div>
+   </div>
    <div class="line"><button id="sample">添加试音曲</button><button class="primary" id="add">＋ 添加音乐</button></div>
   </div>
   <div id="note" hidden></div>
@@ -55,29 +58,48 @@
     <div class="card pad" id="diagnostics">
      <div class="line"><h3>游戏播放检查</h3><div class="flex"></div><button class="link" id="refresh">刷新</button></div>
      <p id="at"></p><div id="signals"></div><p id="local"></p><p id="warning" hidden></p><p id="hint"></p>
-     <details><summary>在游戏里怎么听？</summary><p>进故事模式，上车打开电台轮盘，选 <b id="station">Custom</b>。保持轮盘打开，按 Page Down 切换到 Local Music。默认按 End 下一首、Home 从头播放或上一首、Pause 暂停或继续。</p><p>先暂停网页试听，再听游戏声音。日志只反映最近一次运行记录。</p></details>
+     <details><summary>在游戏里怎么听？</summary><p>进故事模式，上车打开电台轮盘，选 <b id="station">Custom</b>。保持轮盘打开，按 Page Down 切换到 Local Music。默认按 End 下一首、Home 从头播放或上一首、Pause 暂停或继续。</p><p>暂停游戏后从「潮汐电台设置」进入。若左下角显示 F7 提示，也可以按 F7 打开中文面板。先暂停网页试听，再听游戏声音。日志只反映最近一次运行记录。</p></details>
      <button class="link" id="report">查看诊断摘要</button>
     </div>
    </aside>
   </div>
  </section>
  <div id="error" role="alert" hidden></div>
- <footer>潮汐电台 · Tide FM &nbsp; / &nbsp; 播放组件 Custom Radio 2.0.1 &nbsp; / &nbsp; 非官方单机模组</footer>
+ <footer>潮汐电台 · Tide FM &nbsp; / &nbsp; 中文改版 · 基于 Custom Radio 2.0.1 &nbsp; / &nbsp; 非官方单机模组</footer>
 </main>
 <dialog id="prefs"><form id="config">
  <h2>电台设置</h2><p>保存会备份 radio.ini 并启用原生轮盘模式。退出游戏后修改，下次启动生效。</p>
  <label>电台名称<input id="Name" required maxlength="48" autocomplete="off"></label>
+ <div class="line artEntry"><span>电台封面</span><button type="button" id="editStationArt">预设与自定义 ↗</button></div>
  <label>播放音量 <output id="vol"></output><input id="Volume" type="range" min="1" max="100"></label>
  <label>插播广告概率（%）<input id="Ads" type="number" min="0" max="100" required></label>
  <label>随机播放<input type="checkbox" id="Shuffle"></label>
  <label>切到其他台时继续走时<input type="checkbox" id="Clock"></label>
  <label>重启游戏后续播<input type="checkbox" id="Resume"></label>
+ <label>游戏内播放卡片<select id="Card"><option value="2">每首歌都显示</option><option value="1">切歌或切台时</option><option value="0">关闭</option></select></label>
+ <label>卡片停留秒数<input id="Duration" type="number" min="1" max="10" required></label>
  <label>显示封面<input type="checkbox" id="Cover"></label>
  <label>启用游戏内歌词<input type="checkbox" id="Lyrics"></label>
  <small>开启后，未匹配到本地歌词时，播放组件可能会向 LRCLIB 查询歌名、歌手和时长。管理器内预览 LRC 无需开启此项。</small>
  <p id="configError"></p>
  <div class="line end"><button type="button" id="cancel">取消</button><button class="primary" type="submit">保存设置</button></div>
 </form></dialog>
+<dialog id="artDialog" aria-labelledby="artTitle">
+ <div class="line"><div id="artPreview"><canvas width="256" height="256" id="stationCanvas"></canvas></div>
+  <div class="artIntro"><div class="eyebrow">STATION ART</div><h2 id="artTitle">电台封面</h2><strong id="stationArtLabel"></strong><p id="artChoice"></p></div>
+ </div>
+ <div class="artOptions" role="group" aria-label="预设台标">
+  <button data-preset="sunset" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=sunset">海岸落日</button>
+  <button data-preset="vinyl" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=vinyl">星际黑胶</button>
+  <button data-preset="pulse" aria-pressed="false"><img width="96" height="96" alt="" loading="lazy" src="station-art?preset=pulse">深海电波</button>
+ </div>
+ <button id="pickStationArt">＋ 自定义图片</button>
+ <input id="stationFile" type="file" accept=".png,.jpg,.jpeg" hidden>
+ <small>支持 JPG、PNG，最大 4 MB，长边不超过 3000 像素。图片会居中裁成 256 × 256 的方形台标。</small>
+ <p>封面单独保存，下次启动游戏后显示在电台轮盘上。已有的曲目封面会保留。</p>
+ <p id="artError" role="alert" hidden></p>
+ <div class="line end"><button id="cancelStation">取消</button><button id="saveStation" class="primary" disabled>保存封面</button></div>
+</dialog>
 <dialog id="summary">
  <h3>诊断摘要</h3><p>内容只保留版本、计数和检查结果，省略启动器路径及曲名。点击复制后可自行粘贴给开发者。</p>
  <textarea id="reportText" rows="13" readonly aria-label="诊断结果"></textarea>

@@ -1,0 +1,13 @@
+        add(launch,L"BUTTON",L"TIDE FM    电台设置  ·  F7",WS_VISIBLE|WS_TABSTOP|BS_OWNERDRAW,0,0,221,39);
+        header=add(42,L"STATIC",L"",SS_OWNERDRAW,14,12,648,72);
+        tabs=add(tab,L"COMBOBOX",L"",CBS_DROPDOWNLIST|CBS_OWNERDRAWFIXED|CBS_HASSTRINGS|WS_TABSTOP|WS_VSCROLL,14,94,648,244);
+        SendMessageW(tabs,CB_SETITEMHEIGHT,WPARAM(-1),28);
+        for(auto& t:menu::stock::tabs)SendMessageW(tabs,CB_ADDSTRING,0,LPARAM(wide(fm::tidefm::word(std::string(t.title))).c_str()));
+        list=add(40,L"LISTBOX",L"",LBS_NOTIFY|LBS_OWNERDRAWFIXED|LBS_HASSTRINGS|LBS_NOINTEGRALHEIGHT|WS_VSCROLL|WS_TABSTOP,14,136,648,217);
+        SendMessageW(list,LB_SETITEMHEIGHT,0,31);
+        description=add(41,L"EDIT",L"",ES_READONLY|ES_MULTILINE|ES_AUTOVSCROLL|WS_VSCROLL,14,363,648,104);
+        SendMessageW(description,WM_SETFONT,WPARAM(small),TRUE);
+        SendMessageW(description,EM_SETMARGINS,EC_LEFTMARGIN|EC_RIGHTMARGIN,MAKELPARAM(10,8));
+        auto button=[&](int id,const wchar_t* text,int x,int w){add(id,L"BUTTON",text,BS_OWNERDRAW|WS_TABSTOP,x,478,w,37);};
+        button(less,L"−",14,52);button(more,L"+",73,52);button(select,L"选择",132,118);
+        button(reset,L"恢复默认",257,130);button(all,L"重置本页",394,130);button(back,L"返回",531,131);

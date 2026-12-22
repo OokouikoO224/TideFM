@@ -1,22 +1,40 @@
-# Tide FM · 潮汐电台 v0.2.0
+# Tide FM · 潮汐电台 v0.3.0
 
-Windows x64 单机音乐管理器。支持本地 MP3、FLAC、WAV 与 OGG Vorbis 的导入、试听、轮播管理、歌曲封面、LRC 歌词与播放日志诊断。启动器使用独立 VISE，推荐 0.9.5，游戏原生音频目标为 GTA VI 1.0.2.1。
+给 GTA VI 故事模式用的本地自电台。中文管理器负责曲库、台名和封面，游戏插件负责车载播放和游戏内显示。目标为 Windows x64、独立 VISE 0.9.5、游戏 1.0.2.1。兼容的其他版本可能使用独立音频输出。此版为实机测试版。
 
-安装后在车内打开电台轮盘选择 Custom，必要时按 Page Down 切换到 Local Music。网页试听独立于游戏，实机验证前先停止试听。
+## 首次安装与 v0.2 升级
 
-## 构建
+1. 退出游戏和所有 Vodka 进程，将发布压缩包完整解压到可写文件夹。运行 TideFM.exe，选择平时启动游戏使用的 vodka.exe，核对页面上方路径。若原来装的是 v0.2，请使用**新版**管理器，选「备份并替换插件」。继续使用旧管理器可能提示换回英文插件。
+2. 点击「添加音乐」或「添加试音曲」。可用未加密的 MP3、FLAC、PCM WAV 和 OGG Vorbis，单曲上限 512 MB。暂停网页试听后进游戏。可以直接退出管理器。
+3. 上车打开电台轮盘选 Custom 或你取的台名。有多个音源时，保持轮盘打开，按 Page Down 选择 Local Music。默认 End 下一首，Home 重播或上一首，Pause 暂停或恢复。可在游戏中重设。
+4. 在暂停菜单找「潮汐电台设置」。若左下角出现 F7 提示，可按 F7 打开独立面板，用 Tab 切页、方向键修改、Enter 选择、Esc 返回。独立面板使用新配色和歌曲信息栏。原生侧栏沿用游戏布局和字体，出现哪个入口取决于宿主，F7 并非常驻热键。
 
-使用 Python 3.10+ 和 Go 1.27.5。在 Windows x64 PowerShell 执行以下命令。
+若只用手动安装，先备份现有电台文件。在全新独立 VISE 环境将 Manual 里的 plugins 合并到 vodka.exe 所在目录，音乐放进 plugins/gta6-custom-radio/music。已有安装建议使用管理器升级，避免覆盖个人配置。不要把多份电台插件同时放在 plugins 里。
+
+## 自定义电台
+
+- 在管理器打开「电台设置」，修改台名、卡片显示时机、停留秒数、是否显示封面。游戏设置中也有电台名称选项。台名不超过 48 个 UTF-8 字节，若个别字体缺字可用短英文名测试。
+- 点击曲库旁的台标，或「电台设置」中的「预设与自定义」。三套预设分别为海岸落日、星际黑胶、深海电波。可上传 JPG/PNG，限制为 4 MB 及每边 3000 像素。保存时居中方裁成 256 × 256 像素，写入 TideFM-station.png。台标在单独的弹窗里保存。重启游戏后再看轮盘。
+- 新装默认每首显示 6 秒。**升级会保留旧设置**。建议升级后选择「每首歌都显示」，开启「显示封面」，再单独选一次预设。已保存的曲目、原台名、个人图片及快捷键均不由升级覆盖。
+- 歌曲标题、歌手来自音频标签。缺标题时用文件名，缺歌手时不猜测。打开轮盘可再次查看播放卡片。歌曲目录内的 cover.jpg 或 cover.png 优先，其次是支持的内嵌专辑图，再用电台台标。可在管理器选择一首由它导入的歌曲，点「添加封面」。网页能预览常见 MP3 与 FLAC 中的 JPG/PNG 内嵌图，过大或不兼容的图片会跳过。游戏显示还取决于解码器和 VISE 图像接口。
+- 管理器使用本机随机端口，游戏无需常驻网页。导入会复制到启动器所在盘。移出轮播会保留副本，可重新加入。支持 UTF-8 同步 LRC。开启游戏内歌词后，上游可能向 LRCLIB 查询歌名、歌手和时长。默认关闭。
+
+## 验证及还原
+
+优先用自带的「海岸试音」在车内试播，歌手为 Radio Demo。切换到另一首有封面的歌，确认文字和图片一起更新。若无声音，请查看管理器的「游戏播放检查」和最近日志时间。诊断摘要只供复制，不自动上报。少数动态提示、第三方服务名或调试文本仍可能显示英文。当前开发环境没有实际运行 GTA VI。
+
+停用时退出游戏，将 plugins/gta6-custom-radio.asi 移到 plugins 之外。备份位于 plugins/gta6-custom-radio/TideFM-backup，按时间找到原插件和配置，恢复原来的文件名。请保留 music、TideFM-off 及自己的图片。Tide FM 不负责安装或更新 VISE，不包含游戏或启动器。
+
+## 构建和测试
+
+在 Windows x64 开发者终端中使用 Python 3.10+、Go 1.27.5、CMake 3.24+、Visual Studio 的 C++ 桌面组件与 Windows SDK、Rust 2024 edition 及 x86_64-pc-windows-msvc 目标。先退出 Vodka，确保能读取 GitHub 和 crates.io，然后在这一目录运行以下命令。
 
 ```powershell
-python prepare.py
-cd manager
-go test ./...
-go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui" -o ../TideFM.exe .
+python build.py
 ```
 
-prepare.py 下载并校验固定版本的上游发布包。管理器源码和试音曲取自 v0.2.0 原始交付包。试音由 codec-test/fixtures.py 合成。此基线保留当时的英文游戏插件。
+脚本获取固定版本和 SHA-256 校验通过的上游源码、VISE SDK 和资源，在 build 目录副本应用中文及界面改动，编译并检查入口，生成管理器和手动安装目录。仅生成源码可用 `python build.py --sources`。如果使用其他工具链，请用自己从这些源文件编译的 ASI 执行 `python build.py --local-build <路径>`。详细测试说明见 TESTING.md。
 
-## 许可
+## 来源与许可
 
-Tide FM 与 [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66) 使用 GPL-3.0-or-later。感谢 kunaiss、Switchbladd 和原项目的贡献者。第三方组件保留各自许可。上游的完整源码可从上述提交取得。禁止把个人存档、游戏资源、私人音频或凭据提交到此仓库。
+Tide FM v0.3.0 于 2026-12-22 修改。项目基于 [GTA6 Custom Radio v2.0.1](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/168661c3c344bc09fe6ffdd8d7fe1b20fe0d9a66)，感谢 kunaiss、Switchbladd 和原项目列出的贡献者。改动包括中文 F7 面板、原生菜单文字、播放卡片、台标预设和本地管理器。Tide FM 与上游代码采用 GPL-3.0-or-later，保留原项目完整署名、许可及第三方许可。上游二进制仅作为已校验的打包资源来源，实际安装的是重新编译的插件。Go、Rust、Barlow、MinHook 等第三方组件保留各自许可。试音由 codec-test/fixtures.py 合成。游戏、游戏内资产和用户音乐不由本项目授权。

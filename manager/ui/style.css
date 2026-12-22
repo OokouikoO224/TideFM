@@ -105,3 +105,27 @@ footer{margin:32px 0 0;border-top:1px solid var(--edge);padding:20px 0 28px;font
 
 #report{margin-top:12px}
 #reportText{width:100%;font:14px/1.65 Consolas,"Microsoft YaHei UI",sans-serif;resize:vertical;background:#0b161c;color:#d9ebe9;border:1px solid var(--edge);border-radius:12px;padding:12px;margin-top:10px}
+.brandLine{min-width:0;gap:15px}
+.brandLine>div{min-width:0}
+#stationNameShown,#artChoice,#stationArtLabel{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stationNameShown{max-width:300px}
+#stationCover{width:62px;height:62px;padding:0;border:none;position:relative;overflow:hidden;flex-shrink:0;border-radius:13px}
+#stationCover span{position:absolute;bottom:0;left:0;right:0;padding:3px 0;color:white;background:#081017c9;font-size:11px}
+#stationCover:hover span{color:var(--warm)}
+.recordArt{background-size:contain;background-position:center;background-repeat:no-repeat;background-color:#08151c}
+.artEntry{justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.artEntry button{padding:6px 11px;color:var(--mint);font-size:13px}
+#artDialog{width:min(464px,94vw)}
+.artIntro{min-width:0;padding-left:6px}
+#artTitle{margin:3px 0 7px;font-size:25px}
+#artPreview{width:34%;flex-shrink:0}
+#stationCanvas,.artOptions img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+.artOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 12px}
+.artOptions button{padding:6px 6px 8px;font-size:13px}
+.artOptions img{border-radius:7px;margin-bottom:6px}
+.artOptions [aria-pressed=true]{color:var(--warm);border-color:var(--warm);box-shadow:0 0 0 1px var(--warm)}
+#pickStationArt{width:100%}
+#artError{color:var(--warm)}
+@media(max-width:700px){#stationNameShown{max-width:190px}.artOptions{gap:7px}#artTitle{font-size:21px}}
+
+#Card{padding:7px 10px;background:#0c181f;color:var(--text);border:1px solid var(--edge);border-radius:9px;font:inherit} #prefs{max-height:92vh;overflow:auto;scrollbar-width:thin}

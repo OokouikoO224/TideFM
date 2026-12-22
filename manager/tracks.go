@@ -29,11 +29,11 @@ const songLimit = 512 << 20
 
 type Track struct {
 	AudioInfo
-	ID, File, Issue, Cover string
-	On, Owned, LRC         bool
-	Size                   int64
-	Time                   int64
-	rel                    string
+	ID, File, Issue, Cover   string
+	On, Owned, LRC, Embedded bool
+	Size                     int64
+	Time                     int64
+	rel                      string
 }
 
 var idPattern = regexp.MustCompile("^[0-9a-f]{32}$")
@@ -95,9 +95,9 @@ func listTracks(root *os.Root) ([]Track, error) {
 			}
 			if strings.TrimSpace(t.Title) == "" {
 				t.Title = strings.TrimSuffix(t.File, filepath.Ext(t.File))
-				t.Artist = ""
 			}
 			t.Cover = findArt(root, sub)
+			t.Embedded = hasAlbum(root, t)
 			t.LRC = exists(root, sub+"/tidefm.lrc") && t.Owned
 			out = append(out, t)
 			return nil

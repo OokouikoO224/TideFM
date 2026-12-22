@@ -21,7 +21,7 @@ import (
 var release []byte
 
 const zipSHA = "6fe468cde5f7fbe552edf93fdc7f360854b806df27ddb4df58964282d329ead0"
-const pluginSHA = "fca78779360ea39888144c0dc15765fa3ea50242b06afac4357c69f6b723ce34"
+const originalPluginSHA = "fca78779360ea39888144c0dc15765fa3ea50242b06afac4357c69f6b723ce34"
 const dataDir = "plugins/gta6-custom-radio"
 const plugin = dataDir + ".asi"
 const ini = dataDir + "/radio.ini"
@@ -174,14 +174,25 @@ func payload() (map[string][]byte, error) {
 				"station_name": "Custom", "mode": "wheel", "game_sound": "1", "show_custom": "1",
 				"separate_stations": "0", "spotify": "0", "tidal": "0", "media_app": "0", "apple_music": "0",
 				"youtube_auto_download": "0", "youtube_auto_update": "0", "world_share": "0", "key_scrub_back": "",
+				"custom_logo": stationArtName, "station_icon": "-1", "logo_hook": "0", "now_playing": "2", "now_playing_seconds": "6",
 				"lyrics": "0", "cover_art": "1", "radio_clock": "1", "shuffle": "1", "ad_breaks": "0",
 			})
 		}
 		m[name] = b
 	}
-	if hash(m[plugin]) != pluginSHA || len(m[ini]) < 1000 || len(m) < 35 {
+	if hash(m[plugin]) != originalPluginSHA || len(m[ini]) < 1000 || len(m) < 35 {
 		return nil, fmt.Errorf("电台组件不完整")
 	}
+	if hash(nativeRadio) != pluginSHA || pluginSHA == originalPluginSHA {
+		return nil, fmt.Errorf("中文播放插件校验失败")
+	}
+	m[plugin] = nativeRadio
+	art, err := stationPreset("sunset")
+	if err != nil {
+		return nil, err
+	}
+	m[stationArtFile] = art
+	m[dataDir+"/TIDE-FM.txt"] = []byte("Tide FM 0.3.0 (2026-12-22) | Modified build of GTA6 Custom Radio v2.0.1 by kunaiss and contributors. GPL-3.0-or-later.\r\nChanges: Chinese menu and help, F7 panel, artwork and now-playing card. See Source in the Tide FM archive.\r\n")
 	return m, nil
 }
 func writeNew(root *os.Root, p string, b []byte) error {
@@ -223,11 +234,15 @@ func readStatus(root *os.Root) Status {
 	st.Vise = exists(root, "vise_core.dll") && exists(root, "xinput1_4.dll")
 	st.Installed = exists(root, plugin)
 	if st.Installed {
-		st.Other = digest(root, plugin) != pluginSHA
+		checksum := digest(root, plugin)
+		st.Other = checksum != pluginSHA
 		if st.Other {
 			st.Version = "其他版本"
+			if checksum == originalPluginSHA {
+				st.Version = "原版 Custom Radio 2.0.1"
+			}
 		} else {
-			st.Version = "2.0.1"
+			st.Version = "2.0.1 · Tide FM 0.3.0"
 		}
 	}
 	if _, err := root.Lstat("script-host"); err == nil {
@@ -240,7 +255,7 @@ func readStatus(root *os.Root) Status {
 	if exists(root, ini) {
 		if b, e := root.ReadFile(ini); e == nil {
 			m := getIni(b)
-			for _, k := range []string{"station_name", "mode", "game_sound", "show_custom", "shuffle", "volume", "radio_clock", "remember_position", "lyrics", "cover_art", "ad_breaks", "separate_stations", "key_next_track", "key_prev_track", "controls_preset"} {
+			for _, k := range []string{"station_name", "mode", "game_sound", "show_custom", "shuffle", "volume", "radio_clock", "remember_position", "lyrics", "cover_art", "ad_breaks", "separate_stations", "key_next_track", "key_prev_track", "controls_preset", "now_playing", "now_playing_seconds", "custom_logo"} {
 				st.Settings[k] = m[k]
 			}
 		}
@@ -312,6 +327,8 @@ func install(root *os.Root, replace bool) (err error) {
 }
 
 type Options struct {
+	Card                                  *int
+	Duration                              *int
 	Name                                  string
 	Volume, Ads                           int
 	Shuffle, Clock, Resume, Lyrics, Cover bool
@@ -345,6 +362,18 @@ func saveConfig(root *os.Root, s Options) error {
 		return fmt.Errorf("配置编码不是 UTF-8，请先备份并检查 radio.ini")
 	}
 	val := map[string]string{"station_name": name, "volume": strconv.Itoa(s.Volume), "ad_breaks": strconv.Itoa(s.Ads), "shuffle": flag(s.Shuffle), "radio_clock": flag(s.Clock), "remember_position": flag(s.Resume), "cover_art": flag(s.Cover), "lyrics": flag(s.Lyrics), "game_sound": "1", "mode": "wheel", "show_custom": "1"}
+	if s.Card != nil {
+		if *s.Card < 0 || *s.Card > 2 {
+			return fmt.Errorf("播放卡片模式无效")
+		}
+		val["now_playing"] = strconv.Itoa(*s.Card)
+	}
+	if s.Duration != nil {
+		if *s.Duration < 1 || *s.Duration > 10 {
+			return fmt.Errorf("卡片时长需在 1 至 10 秒之间")
+		}
+		val["now_playing_seconds"] = strconv.Itoa(*s.Duration)
+	}
 	n := patchIni(b, val)
 	if bytes.Equal(n, b) {
 		return nil

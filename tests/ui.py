@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from subprocess import Popen,PIPE
 from tempfile import TemporaryDirectory
-import os,sys,struct,zlib,time
+import os,sys,struct,zlib,time,zipfile
 from contextlib import contextmanager
 
 base=Path(__file__).resolve().parents[1]
@@ -80,11 +80,36 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             assert len(list((data/'lyrics').glob("*.lrc")))==1
             print('PASS remove/re-add, LRC sync, PNG')
             page.click('#settings');page.fill('#Name','潮汐 FM')
+            assert page.input_value("#Card")=="2" and page.input_value("#Duration")=="6"
+            page.fill('#Duration','8')
             page.click('#Shuffle');page.click('#config .primary')
             until('!document.querySelector("dialog").open')
             assert 'station_name=潮汐 FM' in (data/'radio.ini').read_text()
             assert len(list((data/'TideFM-backup').glob('*.ini.bak')))==1
-            print('PASS settings and backup')
+            assert 'now_playing_seconds=8' in (data/'radio.ini').read_text()
+            logo=data/'TideFM-station.png'
+            sunset=logo.read_bytes()
+            assert len(sunset)>500
+            page.click('#stationCover')
+            page.click('[data-preset=vinyl]')
+            shot('presets')
+            page.click('#saveStation')
+            until('!document.querySelector("#artDialog").open')
+            vinyl=logo.read_bytes()
+            assert vinyl!=sunset
+            page.click('#settings')
+            page.click('#editStationArt')
+            page.set_input_files('#stationFile',dict(name="测试.png",mimeType="image/png",buffer=png()))
+            page.click('#saveStation')
+            until('!document.querySelector("#artDialog").open')
+            assert logo.read_bytes()!=vinyl and 'station_name=潮汐 FM' in (data/'radio.ini').read_text()
+            page.click('#cancel')
+            page.click('#stationCover')
+            page.click('[data-preset=pulse]')
+            page.click('#saveStation')
+            until('!document.querySelector("#artDialog").open')
+            assert logo.read_bytes()!=sunset and logo.read_bytes()!=vinyl
+            print('PASS name, card timer, all presets, upload, configuration backups')
             page.locator('.select').nth(1).click()
             page.fill('#search','rive');assert page.locator(".row").count()==4
             page.fill('#search','no such');assert page.locator(".row").count()==0
@@ -112,6 +137,22 @@ with TemporaryDirectory() as temp, sync_playwright() as pw:
             until('document.querySelector("#result").innerText.includes("试音曲已加入")')
             page.click('.preview');until('document.querySelector("audio").currentTime>0.08')
             print('PASS built-in MP3 demo, fresh install')
+        saved=(root/'plugins/gta6-custom-radio/radio.ini')
+        old=b'; preserved old config\r\nstation_name=Night FM\r\nvolume=74\r\ncustom_logo=old.png\r\n'
+        saved.write_bytes(old)
+        song=next((saved.parent/'music').rglob("*.mp3"))
+        before=song.read_bytes()
+        with zipfile.ZipFile(base/'manager/upstream.zip') as z:
+            orig=z.read('GTA6-Custom-Radio/plugins/gta6-custom-radio.asi')
+        mod=root/'plugins/gta6-custom-radio.asi'
+        mod.write_bytes(orig)
+        with start(root) as url:
+            page.goto(url)
+            page.click('#install');page.wait_for_selector('#drop')
+            assert mod.read_bytes()==(base/'manager/tidefm.asi').read_bytes()
+            assert any(file.read_bytes()==orig for file in (saved.parent/'TideFM-backup').glob('*.asi.bak'))
+            assert old==saved.read_bytes() and song.read_bytes()==before
+            print('PASS actual v0.2 to 0.3 installation preserving existing settings and music')
         assert not errors,errors
     except Exception:
         print('DEBUG',errors,page.locator('body').inner_text()[-950:])
