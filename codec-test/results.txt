@@ -1,0 +1,9 @@
+GTA-6-Custom-Radio-Station v2.0.1 | Linux 解码测试
+使用上游本地音源类、dr_libs、stb_vorbis 和 tags.cpp，在 Linux 上用同款解码器的窄路径接口及标准文件读取打开 ASCII 文件名。
+PASS Drive.wav | 48 kHz stereo | 288000 frames | RMS 0.0614066 | seek 2s OK | Drive
+PASS Drive.flac | 48 kHz stereo | 288000 frames | RMS 0.0614066 | seek 2s OK | Radio Demo - 海岸试音
+PASS WAV = FLAC (PCM sample-by-sample)
+PASS Drive.mp3 | 48 kHz stereo | 288000 frames | RMS 0.0595639 | seek 2s OK | Radio Demo - 海岸试音
+PASS Drive.ogg | 48 kHz stereo | 288000 frames | RMS 0.0616993 | seek 2s OK | Radio Demo - 海岸试音
+PASS broken.mp3 rejected
+测试不涉及 Windows 文件共享、游戏加载、电台切换、车内扬声器或实际听感。

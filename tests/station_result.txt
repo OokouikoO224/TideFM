@@ -1,0 +1,5 @@
+  brought back "on foot every button went to Custom": caught in 276 of 300 sessions
+  brought back "no card for your own stations": caught in 225 of 300 sessions
+  brought back "one source: the button switched Custom's": caught in 283 of 300 sessions
+  brought back "a car radio that is off took the buttons": caught in 54 of 300 sessions
+PASS station controls: 10000 made-up sessions, 15000000 frames

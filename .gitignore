@@ -1,0 +1,11 @@
+manager/upstream.zip
+manager/soundcheck.mp3
+*.exe
+*.asi
+*.dll
+__pycache__/
+.cache/
+/build/
+/dist/
+/codec-test/fixtures/
+/linux
